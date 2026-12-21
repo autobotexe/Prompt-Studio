@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local temp & logs
+*.log
+*.tmp
+node_modules/
+
+# Local exported user backups (avoid committing personal prompts)
+prompt-composer-*.json
