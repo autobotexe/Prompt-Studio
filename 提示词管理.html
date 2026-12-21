@@ -870,6 +870,155 @@ kbd{font-family:var(--sans);font-size:10px;color:var(--muted);border:1px solid v
   .topbar-actions .btn{padding:0 8px}
   .topbar-actions{gap:4px}
 }
+
+/* ---------- 扩展专属控件（纯网页模式下自动隐藏） ---------- */
+.ext-only{display:none!important}
+html.is-ext .ext-only{display:inline-flex!important}
+.compact-only{display:none!important}
+html.is-ext body.is-compact .compact-only{display:inline-flex!important}
+
+.btn.send-btn{
+  background:linear-gradient(135deg,#059669,#10b981);
+  color:#fff;border-color:transparent;font-weight:620;
+  box-shadow:0 1px 2px rgba(5,150,105,.25);
+}
+.btn.send-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn.send-btn:active{transform:none}
+
+.target-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  height:28px;padding:0 8px;border-radius:7px;max-width:128px;
+  border:1px solid var(--border);background:var(--panel-2);
+  color:var(--text-2);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:border-color .15s,color .15s,background .15s;
+}
+.target-chip:hover{border-color:var(--accent);color:var(--text)}
+.target-chip .tdot{
+  width:7px;height:7px;border-radius:50%;flex:none;
+  background:var(--muted);
+}
+.target-chip.locked .tdot{background:#10b981;box-shadow:0 0 0 2px color-mix(in srgb,#10b981 26%,transparent)}
+.target-chip.locked{border-color:color-mix(in srgb,#10b981 48%,var(--border));color:var(--text)}
+.target-chip .tname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+html.is-ext .fb-target{
+  display:flex!important;align-items:center;justify-content:center;gap:5px;
+  width:100%;height:26px;padding:0 6px;border-radius:7px;
+  border:1px dashed var(--border-strong);background:var(--panel-2);
+  color:var(--text-2);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+html.is-ext .fb-target:hover{border-color:var(--accent);color:var(--text)}
+html.is-ext .fb-target.locked{
+  border-style:solid;border-color:color-mix(in srgb,#10b981 55%,var(--border));
+  color:var(--text);
+}
+#fbSend{height:38px;font-size:14px;font-weight:640}
+.send-tab-list{display:flex;flex-direction:column;gap:5px;max-height:220px;overflow:auto;margin-top:6px}
+.send-tab-row{
+  display:flex;align-items:center;gap:8px;width:100%;text-align:left;
+  padding:8px 10px;border-radius:9px;border:1px solid var(--border);
+  background:var(--panel-2);color:var(--text-2);font-size:12.5px;
+}
+.send-tab-row:hover{border-color:var(--accent);color:var(--text);background:var(--panel)}
+.send-tab-row.on{
+  border-color:#10b981;color:var(--text);
+  background:color-mix(in srgb,#10b981 10%,var(--panel));
+}
+.send-tab-row .st-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:560}
+.send-tab-row .st-host{font-size:11px;color:var(--muted);flex:none;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.send-opts{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--border)}
+.send-tip{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.55}
+.send-tip kbd{padding:1px 5px;border-radius:4px;border:1px solid var(--border-strong);background:var(--panel-2);font-family:var(--mono);font-size:10.5px;color:var(--text-2)}
+.send-locked-bar{
+  display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;
+  background:color-mix(in srgb,#10b981 9%,var(--panel-2));
+  border:1px solid color-mix(in srgb,#10b981 35%,var(--border));
+  font-size:12px;color:var(--text);margin-bottom:8px;
+}
+.send-locked-bar .sl-info{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- 紧凑模式（侧边栏 / 独立悬浮小窗 ?mode=compact） ---------- */
+body.is-compact .topbar{padding:0 8px;gap:6px;height:50px}
+body.is-compact .brand-text{display:none}
+body.is-compact .logo{width:26px;height:26px;font-size:13px;border-radius:8px}
+body.is-compact .tabs button{padding:0 9px;font-size:12.5px}
+body.is-compact .topbar-actions{gap:4px}
+body.is-compact #btnExport,
+body.is-compact #btnNew,
+body.is-compact .zoom-ctrl input[type="range"]{display:none}
+body.is-compact .topbar-actions .btn{height:28px;padding:0 7px;font-size:11.5px}
+body.is-compact .icon-btn{width:28px;height:28px}
+body.is-compact .zoom-ctrl{padding:0 4px;height:28px}
+body.is-compact .app{grid-template-columns:minmax(0,1fr);zoom:1!important}
+body.is-compact .main{min-width:0;padding:10px 10px 72px;zoom:var(--page-zoom,1)}
+body.is-compact .sidebar{
+  position:fixed;inset:50px auto 0 0;width:min(280px,84vw);z-index:40;
+  transform:translateX(-102%);transition:transform .22s ease;box-shadow:var(--shadow-md);
+}
+body.is-compact .sidebar.open{transform:none}
+body.is-compact .mobile-toggle{display:grid}
+body.is-compact #btnLayoutToggle{display:none}
+body.is-compact .compose-body.is-split{display:flex;flex-direction:column}
+body.is-compact .compose-body.is-split .groups,
+body.is-compact .compose-body.is-split .output{order:initial;height:auto;max-height:none;overflow:visible}
+body.is-compact .main.split-mode{overflow-y:auto}
+body.is-compact .ohead{flex-wrap:wrap;gap:6px}
+body.is-compact .ohead .spacer{display:none}
+body.is-compact .preset-hero-top{flex-direction:column;gap:10px}
+body.is-compact .preset-actions{flex-wrap:wrap}
+body.is-compact .title-input{font-size:16px}
+body.is-compact .float-bar{
+  transform-origin:bottom center;top:auto;bottom:10px;right:10px;left:10px;width:auto;
+  flex-direction:row;align-items:center;justify-content:space-between;
+  padding:7px 9px;gap:6px;border-radius:13px;
+  transform:translateY(10px) scale(1);
+}
+body.is-compact .float-bar.show{transform:scale(1)}
+body.is-compact .fb-meta{border-bottom:none;padding:0 4px 0 2px;font-size:11.5px;white-space:nowrap}
+body.is-compact .fb-target{width:auto!important;max-width:96px;height:30px!important;flex:1;min-width:56px}
+body.is-compact .float-bar .btn{width:auto;padding:0 10px;height:32px;font-size:12.5px}
+body.is-compact #fbSend,
+body.is-compact #fbCopy{height:32px;font-size:12.5px}
+body.is-compact #fbSave,
+body.is-compact .fb-row{display:none}
+body.is-compact .fb-top{height:32px;font-size:12px}
+
+/* ---------- 画中画置顶浮窗（Document Picture-in-Picture） ---------- */
+.pip-body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.pip-head{
+  display:flex;align-items:center;gap:6px;padding:8px 10px;
+  background:var(--panel);border-bottom:1px solid var(--border);flex:none;
+}
+.pip-head .pip-title{font-weight:650;font-size:12.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pip-tabs{display:flex;gap:3px;background:var(--panel-2);padding:2px;border-radius:7px;border:1px solid var(--border)}
+.pip-tabs button{padding:3px 8px;border-radius:5px;font-size:11.5px;color:var(--text-2)}
+.pip-tabs button.on{background:var(--panel);color:var(--text);font-weight:600;box-shadow:var(--shadow-sm)}
+.pip-main{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.pip-card{
+  background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:9px 10px;
+  display:flex;flex-direction:column;gap:6px;
+}
+.pip-preview{
+  font-size:12px;line-height:1.55;color:var(--text-2);white-space:pre-wrap;word-break:break-word;
+  max-height:180px;overflow:auto;background:var(--panel-2);padding:7px 8px;border-radius:7px;
+}
+.pip-caps{display:flex;flex-wrap:wrap;gap:5px}
+.pip-cap{
+  font-size:11.5px;padding:3px 8px;border-radius:99px;border:1px solid var(--border);
+  background:var(--panel-2);color:var(--text-2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.pip-cap.on{border-color:var(--c,var(--accent));background:color-mix(in srgb,var(--c,var(--accent)) 16%,var(--panel));color:var(--text);font-weight:560}
+.pip-foot{
+  display:flex;gap:6px;padding:8px 10px;background:var(--panel);border-top:1px solid var(--border);flex:none;
+}
+.pip-foot .btn{flex:1;justify-content:center;height:34px;font-size:12.5px}
+.pip-toast{
+  position:fixed;bottom:56px;left:50%;transform:translateX(-50%);
+  background:var(--text);color:var(--panel);font-size:11.5px;padding:5px 12px;border-radius:8px;
+  opacity:0;pointer-events:none;transition:opacity .15s ease;
+}
+.pip-toast.show{opacity:1}
+
 </style>
 </head>
 <body>
@@ -886,6 +1035,8 @@ kbd{font-family:var(--sans);font-size:10px;color:var(--muted);border:1px solid v
     <button data-tab="library">胶囊库</button>
   </nav>
   <div class="topbar-actions">
+    <button class="btn ext-only" id="btnExtFloat" title="切换置顶浮窗 / 独立小窗 / 侧边栏">浮窗 ▾</button>
+    <button class="btn ext-only compact-only" id="btnExtFull" title="在独立标签页中打开完整编辑模式">⤢ 标签页</button>
     <button class="btn" id="btnImport">导入</button>
     <button class="btn" id="btnExport">导出</button>
     <div class="zoom-ctrl" id="zoomCtrl" title="拖动调整页面百分比（点击数值重置为 100%）">
@@ -921,6 +1072,8 @@ kbd{font-family:var(--sans);font-size:10px;color:var(--muted);border:1px solid v
 <div id="modalRoot"></div>
 <div class="float-bar" id="floatBar" aria-label="快捷功能栏">
   <div class="fb-meta" id="fbMeta">0/0 段</div>
+  <button type="button" class="fb-target ext-only" id="fbTarget" data-ext-target title="点击选择接收输入框或调整发送选项">自动匹配</button>
+  <button type="button" class="btn sm send-btn ext-only" id="fbSend" title="跨标签页发送到目标输入框">发送</button>
   <button type="button" class="btn sm primary" id="fbCopy" title="复制生成区域内容">复制</button>
   <button type="button" class="btn sm" id="fbSave" title="保存当前生成区域的单次镜像到预设">保存预设</button>
   <div class="fb-row">
@@ -1227,9 +1380,15 @@ function findVars(text) {
    1. 数据层
    ============================================================ */
 const LS_KEY = 'prompt-composer.v1';
+const TARGET_KEY = 'prompt-composer.target';
+const FLOAT_BOUNDS_KEY = 'prompt-composer.floatBounds';
 const OLD_KEY = 'prompt-vault.v1';
 const BACKUP_KEY = 'prompt-composer.v1.before-restore';
 const ZOOM_STEPS = [25, 50, 75, 100, 125, 150];
+const IS_EXT = typeof chrome !== 'undefined' && !!(chrome.runtime && chrome.runtime.id && chrome.storage && chrome.storage.local);
+const _urlParams = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams('');
+const IS_COMPACT = _urlParams.get('mode') === 'compact';
+const IS_POPUP = _urlParams.get('popup') === '1';
 
 function snapZoom(v) {
   const n = Number(v);
@@ -1242,8 +1401,10 @@ function snapZoom(v) {
   return best;
 }
 
-let db = { pages: [], presets: [], library: [], settings: { theme: 'light', zoom: 100, composeLayout: 'stack', lastExportAt: 0, colorStyle: 'vibrant' } };
+let db = { pages: [], presets: [], library: [], settings: { theme: 'light', zoom: 100, composeLayout: 'stack', lastExportAt: 0, colorStyle: 'vibrant', send: { mode: 'replace', focusTab: !IS_COMPACT, autoSubmit: false } } };
 let ui = { pageId: null, presetId: null, catId: null, query: '', tagFilter: '', tab: 'home', presetEdit: false, tagAdding: false, varValues: {} };
+let extState = { target: null, openTabs: [], pipWin: null, pipTab: 'compose' };
+let isApplyingRemote = false;
 let undoStack = [];
 let saveTimer = null;
 
@@ -1475,6 +1636,12 @@ function normalize() {
   db.settings.composeLayout = db.settings.composeLayout === 'split' ? 'split' : 'stack';
   db.settings.lastExportAt = Number(db.settings.lastExportAt) || 0;
   db.settings.colorStyle = COLOR_STYLES[db.settings.colorStyle] ? db.settings.colorStyle : 'vibrant';
+  const snd = (db.settings.send && typeof db.settings.send === 'object') ? db.settings.send : {};
+  db.settings.send = {
+    mode: snd.mode === 'append' ? 'append' : 'replace',
+    focusTab: typeof snd.focusTab === 'boolean' ? snd.focusTab : !IS_COMPACT,
+    autoSubmit: snd.autoSubmit === true
+  };
   if (!Array.isArray(db.library)) db.library = [];
   if (!Array.isArray(db.presets)) db.presets = [];
   const normPal = currentPalette();
@@ -1576,8 +1743,49 @@ function load() {
   persistNow();
 }
 
+async function loadAsync() {
+  if (!IS_EXT) { load(); return; }
+  try {
+    const res = await chrome.storage.local.get(LS_KEY);
+    if (res && res[LS_KEY] && typeof res[LS_KEY] === 'object') {
+      db = res[LS_KEY];
+      normalize();
+      return;
+    }
+  } catch (e) { console.warn('读取扩展存储失败', e); }
+
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      db = JSON.parse(raw);
+      normalize();
+      persistNow();
+      setTimeout(() => toast('已将本地数据迁移到浏览器扩展存储'), 500);
+      return;
+    }
+  } catch (e) { /* 忽略 */ }
+
+  const migrated = migrateOld();
+  if (migrated) {
+    db = migrated;
+    normalize();
+    persistNow();
+    setTimeout(() => toast('已把上一版的内容按换行拆成胶囊'), 700);
+    return;
+  }
+  db = seedDB();
+  normalize();
+  persistNow();
+}
+
 function persistNow() {
-  try { localStorage.setItem(LS_KEY, JSON.stringify(db)); } catch (e) { /* 空间不足静默 */ }
+  if (isApplyingRemote) return;
+  if (IS_EXT) {
+    try { chrome.storage.local.set({ [LS_KEY]: db }); } catch (e) { /* 空间不足静默 */ }
+  } else {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(db)); } catch (e) { /* 空间不足静默 */ }
+  }
+  if (extState.pipWin && !extState.pipWin.closed) renderPiP();
 }
 function persist() {
   clearTimeout(saveTimer);
@@ -2268,6 +2476,8 @@ function renderHome(main) {
           '<div class="preset-actions">' +
             '<button class="btn' + (ui.presetEdit ? ' primary' : '') + '" id="btnPresetEdit">' +
               (ui.presetEdit ? '✓ 完成编辑' : '✎ 文字编辑') + '</button>' +
+            '<button class="target-chip ext-only" id="hTarget" data-ext-target title="点击选择接收输入框或调整发送选项"><span class="tdot"></span><span class="tname">自动匹配</span></button>' +
+            '<button class="btn send-btn ext-only" id="hSend" title="跨标签页发送到目标输入框">发送</button>' +
             '<button class="btn' + (ui.presetEdit ? '' : ' primary') + '" id="hCopy">复制提示词</button>' +
             '<button class="icon-btn" id="btnPresetMenu" title="更多">⋯</button>' +
           '</div>' +
@@ -2409,6 +2619,11 @@ function renderHome(main) {
       : '已复制「' + (pr.title || '未命名预设') + '」');
   };
   $('#hCopy').onclick = doCopy;
+  const hSend = $('#hSend');
+  if (hSend) hSend.onclick = () => sendPromptText(presetDisplayText(pr));
+  const hTarget = $('#hTarget');
+  if (hTarget) hTarget.onclick = openSendTargetPopover;
+  if (IS_EXT) updateTargetUI();
   const prev = $('#preview');
   if (prev) prev.onclick = doCopy;
 
@@ -2862,6 +3077,8 @@ function renderMain() {
           : joinSelHTML +
             '<button class="btn sm ghost" id="btnAllOn">全开</button>' +
             '<button class="btn sm ghost" id="btnAllOff">全关</button>' +
+            '<button class="target-chip ext-only" id="btnTargetOut" data-ext-target title="点击选择接收输入框或调整发送选项"><span class="tdot"></span><span class="tname">自动匹配</span></button>' +
+            '<button class="btn sm send-btn ext-only" id="btnSendOut" title="跨标签页发送到目标输入框">发送</button>' +
             '<button class="btn sm" id="btnCopyOut">复制</button>' +
             '<button class="btn sm primary" id="btnSavePreset" title="保存当前生成区域的单次镜像到预设">保存预设</button>') +
       '</div>' +
@@ -3118,6 +3335,12 @@ function bindMain(p) {
     const res = applyVars(raw);
     copyText(res.text, res.replaced ? '已替换变量并复制全部内容' : '已复制生成区域的全部内容');
   };
+
+  const btnSendOut = $('#btnSendOut');
+  if (btnSendOut) btnSendOut.onclick = () => sendPromptText(buildOutput(p));
+  const btnTargetOut = $('#btnTargetOut');
+  if (btnTargetOut) btnTargetOut.onclick = openSendTargetPopover;
+  if (IS_EXT) updateTargetUI();
 
   const btnSavePreset = $('#btnSavePreset');
   if (btnSavePreset) btnSavePreset.onclick = () => savePresetFromCompose(p);
@@ -4476,6 +4699,417 @@ function openHelp() {
 }
 
 /* ============================================================
+   10.5 浏览器扩展适配器（存储同步 / 跨标签发送 / 置顶浮窗）
+   ============================================================ */
+function extSendMsg(msg) {
+  if (!IS_EXT) return Promise.resolve({ ok: false, error: '当前不是浏览器扩展模式' });
+  return new Promise(resolve => {
+    try {
+      chrome.runtime.sendMessage(msg, resp => {
+        const err = chrome.runtime.lastError;
+        if (err) resolve({ ok: false, error: err.message || '扩展通信失败' });
+        else resolve(resp || { ok: false, error: '无响应' });
+      });
+    } catch (e) {
+      resolve({ ok: false, error: String(e && e.message ? e.message : e) });
+    }
+  });
+}
+
+function shortTabLabel(target) {
+  if (!target || !target.title) return '自动匹配';
+  const s = String(target.title).replace(/\s+/g, ' ').trim();
+  return s.length > 9 ? s.slice(0, 8) + '…' : s;
+}
+
+function updateTargetUI() {
+  if (!IS_EXT) return;
+  const t = extState.target;
+  const locked = !!(t && t.tabId);
+  const label = shortTabLabel(t);
+  const fullTip = locked
+    ? '已锁定：' + (t.title || '') + (t.label ? '（' + t.label + '）' : '') + ' · 点击切换'
+    : '当前为自动匹配模式（活跃网页输入框）· 点击锁定';
+  $$('[data-ext-target]').forEach(el => {
+    el.classList.toggle('locked', locked);
+    el.setAttribute('title', fullTip);
+    const nameEl = el.querySelector('.tname');
+    if (nameEl) nameEl.textContent = label;
+    else el.textContent = (locked ? '● ' : '') + label;
+  });
+  if (extState.pipWin && !extState.pipWin.closed) {
+    const pt = extState.pipWin.document.getElementById('pipTarget');
+    if (pt) pt.textContent = locked ? '● ' + label : '自动匹配';
+  }
+}
+
+async function refreshExtTarget() {
+  if (!IS_EXT) return;
+  const resp = await extSendMsg({ type: 'PC_GET_STATE' });
+  if (resp && resp.ok) {
+    extState.target = resp.target || null;
+    extState.openTabs = Array.isArray(resp.openTabs) ? resp.openTabs : [];
+    updateTargetUI();
+  }
+}
+
+async function sendPromptText(rawText) {
+  if (!IS_EXT) { toast('跨标签发送需在浏览器扩展中使用'); return false; }
+  const raw = String(rawText || '');
+  if (!raw.trim()) { toast('内容还是空的，没法发送'); return false; }
+  const res = applyVars(raw);
+  const cfg = db.settings.send || { mode: 'replace', focusTab: !IS_COMPACT, autoSubmit: false };
+  const resp = await extSendMsg({
+    type: 'PC_SEND_PROMPT',
+    text: res.text,
+    mode: cfg.mode,
+    focusTab: cfg.focusTab,
+    autoSubmit: cfg.autoSubmit
+  });
+  if (!resp || !resp.ok) {
+    toast((resp && resp.error) || '发送失败，请先点击目标网页的输入框');
+    return false;
+  }
+  const dest = resp.title ? shortTabLabel({ title: resp.title }) : '目标网页';
+  toast((res.replaced ? '已替换变量并发送到「' : '已发送到「') + dest + '」');
+  return true;
+}
+
+function hostOf(url) {
+  try { return new URL(url).hostname; } catch (_) { return ''; }
+}
+
+async function openSendTargetPopover() {
+  if (!IS_EXT) return;
+  await refreshExtTarget();
+  const cfg = db.settings.send;
+  const t = extState.target;
+  const lockedHtml = t && t.tabId
+    ? '<div class="send-locked-bar">' +
+        '<span style="color:#10b981;font-weight:700">●</span>' +
+        '<div class="sl-info"><b>已锁定：</b>' + esc(t.title || t.url || '标签页') + (t.label ? ' · ' + esc(t.label) : '') + '</div>' +
+        '<button type="button" class="btn sm ghost" id="btnClearTarget">解除锁定</button>' +
+      '</div>'
+    : '<div class="send-locked-bar" style="background:var(--panel-2);border-color:var(--border)">' +
+        '<div class="sl-info">当前为<b>自动匹配</b>模式：发送给最近活跃的网页标签页</div>' +
+      '</div>';
+
+  const tabsHtml = extState.openTabs.length
+    ? extState.openTabs.map(tab =>
+        '<button type="button" class="send-tab-row' + (t && t.tabId === tab.id ? ' on' : '') + '" data-lock-tab="' + tab.id + '">' +
+          '<span class="st-title">' + esc(tab.title || tab.url) + '</span>' +
+          '<span class="st-host">' + esc(hostOf(tab.url)) + '</span>' +
+        '</button>'
+      ).join('')
+    : '<div class="center-note">暂无可注入的普通网页标签页（http/https）</div>';
+
+  openModal({
+    title: '发送目标与发送选项',
+    body:
+      lockedHtml +
+      '<div style="font-size:12px;color:var(--text-2);font-weight:600;margin-top:4px">点击下方标签页锁定接收目标</div>' +
+      '<div class="send-tab-list" id="sendTabList">' + tabsHtml + '</div>' +
+      '<div class="send-opts">' +
+        '<label class="checkline"><input type="checkbox" id="optSendAppend"' + (cfg.mode === 'append' ? ' checked' : '') + '> 追加到输入框末尾（不勾选则覆盖原内容）</label>' +
+        '<label class="checkline"><input type="checkbox" id="optSendFocus"' + (cfg.focusTab ? ' checked' : '') + '> 发送后自动切换到目标标签页</label>' +
+        '<label class="checkline"><input type="checkbox" id="optSendSubmit"' + (cfg.autoSubmit ? ' checked' : '') + '> 发送后自动触发回车提交</label>' +
+      '</div>' +
+      '<div class="send-tip">小技巧：想精准锁定某个输入框，可在网页输入框上<b>右键 → 设为提示词接收框</b>，或按 <kbd>Alt+Shift+S</kbd>。</div>',
+    onMount: (el, close) => {
+      const clr = $('#btnClearTarget', el);
+      if (clr) clr.onclick = async () => {
+        await extSendMsg({ type: 'PC_CLEAR_TARGET' });
+        extState.target = null;
+        updateTargetUI();
+        close();
+        toast('已恢复自动匹配模式');
+      };
+      $$('[data-lock-tab]', el).forEach(btn => {
+        btn.onclick = async () => {
+          const tabId = Number(btn.dataset.lockTab);
+          const resp = await extSendMsg({ type: 'PC_SET_TARGET_TAB', tabId });
+          if (resp && resp.ok) {
+            extState.target = resp.target;
+            updateTargetUI();
+            close();
+            toast('已锁定：' + shortTabLabel(resp.target));
+          } else {
+            toast((resp && resp.error) || '锁定失败');
+          }
+        };
+      });
+      const bindOpt = (id, fn) => {
+        const inp = $(id, el);
+        if (inp) inp.onchange = () => { fn(inp.checked); persistNow(); };
+      };
+      bindOpt('#optSendAppend', v => { db.settings.send.mode = v ? 'append' : 'replace'; });
+      bindOpt('#optSendFocus', v => { db.settings.send.focusTab = v; });
+      bindOpt('#optSendSubmit', v => { db.settings.send.autoSubmit = v; });
+    }
+  });
+}
+
+function pipToast(msg) {
+  const pw = extState.pipWin;
+  if (!pw || pw.closed) return;
+  const el = pw.document.getElementById('pipToast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(pw._toastTimer);
+  pw._toastTimer = setTimeout(() => el.classList.remove('show'), 1400);
+}
+
+function pipActiveText() {
+  if (extState.pipTab === 'preset') {
+    const pr = curPreset();
+    return pr ? presetDisplayText(pr) : '';
+  }
+  const p = curPage();
+  return p ? buildOutput(p) : '';
+}
+
+function renderPiP() {
+  const pw = extState.pipWin;
+  if (!pw || pw.closed) return;
+  const doc = pw.document;
+  doc.documentElement.setAttribute('data-theme', db.settings.theme || 'light');
+  doc.documentElement.setAttribute('data-color-style', db.settings.colorStyle || 'vibrant');
+
+  const tab = extState.pipTab === 'preset' ? 'preset' : 'compose';
+  const mainEl = doc.getElementById('pipMain');
+  const titleEl = doc.getElementById('pipTitle');
+  const btnC = doc.getElementById('pipTabC');
+  const btnP = doc.getElementById('pipTabP');
+  if (!mainEl) return;
+  if (btnC) btnC.classList.toggle('on', tab === 'compose');
+  if (btnP) btnP.classList.toggle('on', tab === 'preset');
+
+  if (tab === 'preset') {
+    const pr = curPreset();
+    if (titleEl) titleEl.textContent = (pr && pr.title) ? pr.title : '预设列表';
+    const listHtml = db.presets.map(item =>
+      '<button type="button" class="pip-cap' + (pr && pr.id === item.id ? ' on' : '') + '" data-pip-pr="' + item.id + '">' +
+        esc(item.title || '未命名预设') +
+      '</button>'
+    ).join('');
+    const out = pr ? presetDisplayText(pr) : '';
+    mainEl.innerHTML =
+      '<div class="pip-card"><div class="pip-caps">' + (listHtml || '<span style="font-size:12px;color:var(--muted)">暂无预设</span>') + '</div></div>' +
+      '<div class="pip-card"><div class="pip-preview">' + esc(out || '（空预设）') + '</div></div>';
+    mainEl.querySelectorAll('[data-pip-pr]').forEach(b => {
+      b.onclick = () => {
+        ui.presetId = b.dataset.pipPr;
+        renderPiP();
+        if (ui.tab === 'home') { renderSidebar(); renderMain(); }
+      };
+    });
+  } else {
+    const p = curPage();
+    if (titleEl) titleEl.textContent = (p && p.title) ? p.title : '当前编排';
+    if (!p) {
+      mainEl.innerHTML = '<div class="pip-card"><div class="pip-preview">暂无编排页面</div></div>';
+      return;
+    }
+    const out = buildOutput(p);
+    const groupsHtml = p.groups.map(g => {
+      const caps = capsOf(g);
+      if (!caps.length) return '';
+      return '<div class="pip-card">' +
+        '<div style="font-size:11px;font-weight:600;color:var(--text-2);display:flex;align-items:center;gap:5px">' +
+          '<span style="width:7px;height:7px;border-radius:50%;background:' + esc(groupColor(g)) + '"></span>' +
+          esc(groupName(g)) + (g.exclusive ? ' <span style="opacity:.6">· 唯一</span>' : '') +
+        '</div>' +
+        '<div class="pip-caps">' + caps.map(c =>
+          '<button type="button" class="pip-cap' + (c.on ? ' on' : '') + '" style="--c:' + esc(c.color || groupColor(g)) + '" data-pip-g="' + g.id + '" data-pip-c="' + c.id + '">' +
+            esc(clipWidth(c.text || '空', 18)) +
+          '</button>'
+        ).join('') + '</div>' +
+      '</div>';
+    }).join('');
+    mainEl.innerHTML =
+      '<div class="pip-card"><div class="pip-preview">' + esc(out || '还没有点亮的胶囊') + '</div></div>' +
+      groupsHtml;
+    mainEl.querySelectorAll('[data-pip-c]').forEach(b => {
+      b.onclick = () => {
+        const g = p.groups.find(x => x.id === b.dataset.pipG);
+        if (!g) return;
+        const caps = capsOf(g);
+        const c = caps.find(x => x.id === b.dataset.pipC);
+        if (!c) return;
+        toggleCapOn(g, c.id);
+        p.updatedAt = nowMs();
+        persist();
+        renderPiP();
+        if (ui.tab === 'compose') renderMain();
+      };
+    });
+  }
+  updateTargetUI();
+}
+
+async function openPiPFloat() {
+  if (extState.pipWin && !extState.pipWin.closed) {
+    try { extState.pipWin.focus(); } catch (_) {}
+    return;
+  }
+  if (window.documentPictureInPicture && typeof window.documentPictureInPicture.requestWindow === 'function') {
+    try {
+      let pipW = 390, pipH = 580;
+      if (IS_EXT) {
+        try {
+          const st = await chrome.storage.local.get(FLOAT_BOUNDS_KEY);
+          const b = st && st[FLOAT_BOUNDS_KEY];
+          if (b && Number(b.width) >= 320 && Number(b.height) >= 420) {
+            pipW = Math.min(1400, Math.round(Number(b.width)));
+            pipH = Math.min(1200, Math.round(Number(b.height)));
+          }
+        } catch (_) {}
+      }
+      const pw = await window.documentPictureInPicture.requestWindow({ width: pipW, height: pipH });
+      extState.pipWin = pw;
+      const doc = pw.document;
+      const link = doc.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = IS_EXT ? chrome.runtime.getURL('app.css') : 'app.css';
+      doc.head.appendChild(link);
+      doc.title = '提示词编排 · 置顶浮窗';
+      doc.body.className = 'pip-body';
+      doc.body.innerHTML =
+        '<div class="pip-head">' +
+          '<span class="pip-title" id="pipTitle">提示词编排</span>' +
+          '<div class="pip-tabs">' +
+            '<button type="button" id="pipTabC">编排</button>' +
+            '<button type="button" id="pipTabP">预设</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="pip-main" id="pipMain"></div>' +
+        '<div class="pip-foot">' +
+          '<button type="button" class="btn sm ghost" id="pipTarget" style="flex:0 0 auto;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">自动匹配</button>' +
+          '<button type="button" class="btn sm primary" id="pipCopy">复制</button>' +
+          '<button type="button" class="btn sm send-btn" id="pipSend">发送</button>' +
+        '</div>' +
+        '<div class="pip-toast" id="pipToast"></div>';
+      extState.pipTab = ui.tab === 'home' ? 'preset' : 'compose';
+      doc.getElementById('pipTabC').onclick = () => { extState.pipTab = 'compose'; renderPiP(); };
+      doc.getElementById('pipTabP').onclick = () => { extState.pipTab = 'preset'; renderPiP(); };
+      doc.getElementById('pipTarget').onclick = () => { window.focus && window.focus(); openSendTargetPopover(); };
+      doc.getElementById('pipCopy').onclick = () => {
+        const raw = pipActiveText();
+        if (!raw.trim()) { pipToast('内容为空'); return; }
+        const res = applyVars(raw);
+        copyText(res.text);
+        pipToast(res.replaced ? '已替换变量并复制' : '已复制');
+      };
+      doc.getElementById('pipSend').onclick = async () => {
+        const ok = await sendPromptText(pipActiveText());
+        pipToast(ok ? '已发送 ✓' : '发送失败');
+      };
+      let pipResizeTimer = null;
+      const savePipSize = () => {
+        if (!IS_EXT || !pw || pw.closed) return;
+        const w = Math.round(pw.outerWidth || pw.innerWidth || 0);
+        const h = Math.round(pw.outerHeight || pw.innerHeight || 0);
+        if (w >= 320 && h >= 420) {
+          extSendMsg({ type: 'PC_SAVE_FLOAT_BOUNDS', bounds: { width: w, height: h } });
+        }
+      };
+      pw.addEventListener('resize', () => {
+        clearTimeout(pipResizeTimer);
+        pipResizeTimer = setTimeout(savePipSize, 300);
+      });
+      pw.addEventListener('pagehide', () => {
+        clearTimeout(pipResizeTimer);
+        savePipSize();
+        extState.pipWin = null;
+      });
+      renderPiP();
+      return;
+    } catch (e) {
+      console.warn('画中画启动失败，回退为独立小窗', e);
+    }
+  }
+  const resp = await extSendMsg({ type: 'PC_OPEN_FLOAT_POPUP' });
+  if (resp && resp.ok) toast('当前环境不支持置顶画中画，已打开独立悬浮小窗');
+  else toast((resp && resp.error) || '打开浮窗失败');
+}
+
+function openExtFloatMenu(anchor) {
+  const items = [
+    { label: '置顶浮窗（画中画，记住尺寸）', fn: () => openPiPFloat() },
+    { label: '独立悬浮小窗（记住尺寸 · Alt+Shift+P）', fn: async () => {
+      const r = await extSendMsg({ type: 'PC_OPEN_FLOAT_POPUP' });
+      if (!r || !r.ok) toast((r && r.error) || '打开小窗失败');
+    } },
+    { label: '当前标签页右侧边栏', fn: async () => {
+      const r = await extSendMsg({ type: 'PC_OPEN_SIDEPANEL' });
+      if (!r || !r.ok) toast((r && r.error) || '请直接点击浏览器工具栏扩展图标');
+    } },
+    { label: '独立标签页（完整编辑）', fn: async () => {
+      await extSendMsg({ type: 'PC_OPEN_FULL_TAB' });
+    } },
+    { sep: true },
+    { label: '导入备份数据（.json）', fn: () => openImport() },
+    { label: '发送目标 / 发送选项…', fn: () => openSendTargetPopover() }
+  ];
+  showMenu(anchor, items);
+}
+
+function bindPopupBoundsSync() {
+  if (!IS_EXT || !IS_POPUP) return;
+  let timer = null;
+  const save = () => {
+    const w = Math.round(window.outerWidth || window.innerWidth || 0);
+    const h = Math.round(window.outerHeight || window.innerHeight || 0);
+    if (w < 320 || h < 420) return;
+    const bounds = { width: w, height: h };
+    if (typeof window.screenX === 'number' && window.screenX >= 0) bounds.left = Math.round(window.screenX);
+    if (typeof window.screenY === 'number' && window.screenY >= 0) bounds.top = Math.round(window.screenY);
+    extSendMsg({ type: 'PC_SAVE_FLOAT_BOUNDS', bounds });
+  };
+  window.addEventListener('resize', () => {
+    clearTimeout(timer);
+    timer = setTimeout(save, 300);
+  });
+  window.addEventListener('beforeunload', save);
+}
+
+function bindExtSync() {
+  if (!IS_EXT || !chrome.storage || !chrome.storage.onChanged) return;
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local') return;
+    if (changes[TARGET_KEY]) {
+      extState.target = changes[TARGET_KEY].newValue || null;
+      updateTargetUI();
+    }
+    if (changes[LS_KEY] && changes[LS_KEY].newValue) {
+      const incoming = changes[LS_KEY].newValue;
+      let same = false;
+      try { same = JSON.stringify(incoming) === JSON.stringify(db); } catch (_) {}
+      if (same) return;
+      isApplyingRemote = true;
+      try {
+        db = incoming;
+        normalize();
+        if (!getPage(ui.pageId)) ui.pageId = db.pages.length ? db.pages[0].id : null;
+        if (!getPreset(ui.presetId)) ui.presetId = db.presets.length ? db.presets[0].id : null;
+        if (!getCat(ui.catId)) ui.catId = db.library.length ? db.library[0].id : null;
+        document.documentElement.setAttribute('data-theme', db.settings.theme || 'light');
+        applyColorStyleAttr(db.settings.colorStyle);
+        applyZoom(db.settings.zoom, true);
+        renderSidebar();
+        const ae = document.activeElement;
+        const inText = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable);
+        if (!inText) renderMain();
+        if (extState.pipWin && !extState.pipWin.closed) renderPiP();
+      } finally {
+        isApplyingRemote = false;
+      }
+    }
+  });
+}
+
+/* ============================================================
    11. 全局事件 & 启动
    ============================================================ */
 let pageDrag = null;
@@ -4717,6 +5351,13 @@ function bindGlobal() {
   });
 
   $('#main').addEventListener('scroll', syncFloatBar);
+  if ($('#btnExtFloat')) $('#btnExtFloat').onclick = e => openExtFloatMenu(e.currentTarget);
+  if ($('#btnExtFull')) $('#btnExtFull').onclick = () => extSendMsg({ type: 'PC_OPEN_FULL_TAB' });
+  if ($('#fbTarget')) $('#fbTarget').onclick = openSendTargetPopover;
+  if ($('#fbSend')) $('#fbSend').onclick = () => {
+    const p = curPage();
+    if (p) sendPromptText(buildOutput(p));
+  };
   if ($('#fbCopy')) $('#fbCopy').onclick = () => {
     const p = curPage();
     if (!p) return;
@@ -4769,8 +5410,11 @@ function bindGlobal() {
   });
 }
 
-function init() {
-  load();
+async function init() {
+  if (IS_EXT) document.documentElement.classList.add('is-ext');
+  if (IS_COMPACT) document.body.classList.add('is-compact');
+
+  await loadAsync();
   const theme = db.settings.theme || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   document.documentElement.setAttribute('data-theme', theme);
   db.settings.theme = theme;
@@ -4778,6 +5422,7 @@ function init() {
   applyZoom(db.settings.zoom, true);
 
   bindGlobal();
+  if (IS_EXT) { bindExtSync(); bindPopupBoundsSync(); }
 
   if (db.pages.length) ui.pageId = db.pages[0].id;
   if (db.presets.length) ui.presetId = db.presets[0].id;
@@ -4792,6 +5437,7 @@ function init() {
   renderSidebar();
   renderMain();
   persistNow();
+  if (IS_EXT) refreshExtTarget();
   if (ui._justMigratedPresets) {
     const n = ui._justMigratedPresets;
     ui._justMigratedPresets = 0;
@@ -4801,6 +5447,7 @@ function init() {
 
 init();
 })();
+
 </script>
 </body>
 </html>

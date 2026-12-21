@@ -1,0 +1,56 @@
+{
+  "manifest_version": 3,
+  "name": "提示词编排 · Prompt Composer",
+  "short_name": "提示词编排",
+  "version": "1.0.0",
+  "description": "零依赖本地提示词编排工具：预设镜像、胶囊编排、唯一模式、多套配色风格，支持侧边栏/置顶悬浮窗与跨标签页一键发送。",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "在当前标签页打开提示词编排侧边栏",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage",
+    "tabs",
+    "scripting",
+    "contextMenus",
+    "sidePanel",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "commands": {
+    "lock-target": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "将当前光标所在输入框设为提示词接收框"
+    },
+    "open-float": {
+      "suggested_key": {
+        "default": "Alt+Shift+P"
+      },
+      "description": "打开提示词编排独立悬浮小窗"
+    }
+  }
+}
