@@ -609,6 +609,9 @@ function normalize() {
     pr.id = pr.id || uid();
     pr.title = typeof pr.title === 'string' ? pr.title : '';
     pr.note = typeof pr.note === 'string' ? pr.note : '';
+    if (pr.note === '源自编排的单次镜像，可独立修改标题、标签与正文') {
+      pr.note = '保存自「拼装」的独立成品，可自由改标题、加标签或直接改字';
+    }
     pr.tags = Array.isArray(pr.tags)
       ? Array.from(new Set(pr.tags.map(t => String(t).trim()).filter(Boolean)))
       : [];
@@ -1309,7 +1312,7 @@ async function deletePreset(pr) {
     '确定删除「' + esc(pr.title || '未命名模板') + '」？<br>只删除这个模板本身，不影响「拼装」和「素材库」。',
     '删除', true);
   if (!ok) return;
-  pushUndo('删除预设', 'presets');
+  pushUndo('删除模板', 'presets');
   const idx = db.presets.findIndex(x => x.id === pr.id);
   db.presets.splice(idx, 1);
   ui.presetId = db.presets.length ? db.presets[Math.min(idx, db.presets.length - 1)].id : null;
@@ -1963,7 +1966,7 @@ function renderMain() {
       '<button data-sm="sentence" class="' + (seg ? 'on' : '') + '" title="按句号切分，每句一段">句号</button>' +
     '</div>';
   const joinSelHTML =
-    '<select class="join-sel" id="joinModeSel" title="设置生成区的拼接分隔符">' +
+    '<select class="join-sel" id="joinModeSel" title="设置结果预览的拼接分隔符">' +
       Object.keys(JOIN_MAP).map(k =>
         '<option value="' + k + '"' + ((p.joinMode || 'nl') === k ? ' selected' : '') + '>' + JOIN_MAP[k].label + '</option>'
       ).join('') +
@@ -2734,7 +2737,7 @@ function linkFromDraft(p) {
 
 async function resplit(p) {
   const out = buildOutput(p);
-  if (!out.trim()) { toast('生成区是空的'); return; }
+  if (!out.trim()) { toast('结果预览是空的'); return; }
   const ok = await confirmDialog('撤销分区',
     '现在的 ' + p.groups.length + ' 个区域（含名字、颜色、熄灭状态）会全部取消，文字回到上面的编辑框，你可以重新分割。<br><br>' +
     '片段文字不会丢。',
@@ -2854,7 +2857,7 @@ function openCapEditor(p, gid, cid, isNew) {
         '</textarea>' +
         '<div class="desc">' + (linked
           ? '这个分组引用了素材库分类「' + esc(cat ? cat.name : '') + '」，修改后会同步到所有引用它的拼装。'
-          : '这一段的文字会整段拼进生成区。') + '　⌘/Ctrl + Enter 保存。</div>' +
+          : '这段文字会整段拼进结果预览。') + '　⌘/Ctrl + Enter 保存。</div>' +
       '</div>' +
       (cap ? '<label class="checkline" style="margin-top:4px"><input type="checkbox" id="capOn"' + (cap.on ? ' checked' : '') + '>保存后保持点亮</label>' : ''),
     footer: (linked

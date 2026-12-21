@@ -1,5 +1,7 @@
 # 提示词工坊 · Prompt Studio
 
+**中文** | [English](README.en.md)
+
 一个**简洁、零依赖、纯本地存储**的 AI 提示词管理工具。把常用提示词拆成可开关、可拖动、可复用的片段，像积木一样拼装，并保存为随时可取用的成品模板。
 
 现在 **GitHub Pages 在线版** 与 **Chrome / Edge 浏览器扩展版（Manifest V3）** 共用同一套源码（`index.html` + `app.css` + `app.js`），一次修改、双端同步。
