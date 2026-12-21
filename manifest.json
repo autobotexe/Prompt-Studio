@@ -1,16 +1,16 @@
 {
   "manifest_version": 3,
-  "name": "提示词编排 · Prompt Composer",
-  "short_name": "提示词编排",
-  "version": "1.0.0",
-  "description": "零依赖本地提示词编排工具：预设镜像、胶囊编排、唯一模式、多套配色风格，支持侧边栏/置顶悬浮窗与跨标签页一键发送。",
+  "name": "提示词工坊 · Prompt Studio",
+  "short_name": "提示词工坊",
+  "version": "1.1.0",
+  "description": "简洁好用的本地提示词工具：模板管理、片段拼装、复用素材库与多套配色，支持单标签侧边栏、浮窗与跨网页一键发送。",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "在当前标签页打开提示词编排侧边栏",
+    "default_title": "在当前网页打开提示词工坊侧边栏",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
@@ -44,13 +44,13 @@
       "suggested_key": {
         "default": "Alt+Shift+S"
       },
-      "description": "将当前光标所在输入框设为提示词接收框"
+      "description": "将当前光标所在输入框设为接收输入框"
     },
     "open-float": {
       "suggested_key": {
         "default": "Alt+Shift+P"
       },
-      "description": "打开提示词编排独立悬浮小窗"
+      "description": "打开提示词工坊独立悬浮小窗"
     }
   }
 }

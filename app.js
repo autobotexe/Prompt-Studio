@@ -395,7 +395,7 @@ function seedDB() {
   const samplePreset = {
     id: uid(),
     title: '示例：产品卖点文案',
-    note: '源自编排的单次镜像，可独立修改标题、标签与正文',
+    note: '保存自「拼装」的独立成品，可自由改标题、加标签或直接改字',
     tags: ['示例', '小红书'],
     lines: lines.map((text, i) => ({ text: text, color: PALETTE[i % PALETTE.length] })),
     text: lines.join('\n'),
@@ -529,14 +529,14 @@ function snapshotPageToPreset(p) {
   const sep = joinSep(p.joinMode);
   return {
     id: uid(),
-    title: (p.title || '').trim() || '未命名预设',
+    title: (p.title || '').trim() || '未命名模板',
     note: '',
     tags: [],
     lines: lines,
     text: lines.map(l => l.text).join(sep),
     joinMode: p.joinMode || 'nl',
     customText: false,
-    sourceTitle: (p.title || '').trim() || '未命名编排',
+    sourceTitle: (p.title || '').trim() || '未命名拼装',
     createdAt: p.createdAt || nowMs(),
     updatedAt: p.updatedAt || nowMs()
   };
@@ -648,7 +648,7 @@ function load() {
     db = migrated;
     normalize();
     persistNow();
-    setTimeout(() => toast('已把上一版的内容按换行拆成胶囊'), 700);
+    setTimeout(() => toast('已把上一版的内容按换行拆成片段'), 700);
     return;
   }
   db = seedDB();
@@ -683,7 +683,7 @@ async function loadAsync() {
     db = migrated;
     normalize();
     persistNow();
-    setTimeout(() => toast('已把上一版的内容按换行拆成胶囊'), 700);
+    setTimeout(() => toast('已把上一版的内容按换行拆成片段'), 700);
     return;
   }
   db = seedDB();
@@ -976,7 +976,7 @@ function openColorPicker(anchor, current, onPick, opts) {
         ' data-c="' + c + '"' + (taken ? ' disabled' : '') +
         ' title="' + (taken ? '这个颜色已被其他区块占用' : c) + '" style="background:' + c + '"></button>';
     }).join('') + '</div>' +
-    '<div class="chint">' + (o.groupLevel ? '不同区块错开色相，选好后组内胶囊自动匹配同色系' : '同区块建议选用相近色，视觉更统一') + '</div>';
+    '<div class="chint">' + (o.groupLevel ? '不同分组错开色相，选好后组内片段自动匹配同色系' : '同分组建议选用相近色，视觉更统一') + '</div>';
   document.body.appendChild(m);
   const r = anchor.getBoundingClientRect();
   m.style.visibility = 'hidden';
@@ -1041,8 +1041,8 @@ function renderSidebar() {
   const box = $('#promptList');
 
   if (ui.tab === 'home') {
-    $('#btnNew2').textContent = '＋ 新建预设';
-    $('#listHint').textContent = '单次镜像 · 可独立编辑';
+    $('#btnNew2').textContent = '＋ 新建模板';
+    $('#listHint').textContent = '独立成品 · 可直接改字';
     const allTags = [];
     const tagSet = new Set();
     db.presets.forEach(pr => (pr.tags || []).forEach(t => {
@@ -1068,51 +1068,51 @@ function renderSidebar() {
       if ((pr.tags || []).some(t => t.toLowerCase().includes(q))) return true;
       return presetDisplayText(pr).toLowerCase().includes(q);
     });
-    $('#listCount').textContent = (q || ui.tagFilter) ? list.length + ' / ' + db.presets.length + ' 个预设' : db.presets.length + ' 个预设';
+    $('#listCount').textContent = (q || ui.tagFilter) ? list.length + ' / ' + db.presets.length + ' 个模板' : db.presets.length + ' 个模板';
     if (!list.length) {
       box.innerHTML = '<div class="center-note" style="padding:24px 12px">' +
-        (db.presets.length ? '没有匹配的预设' : '还没有预设<br>去「编排」生成区保存一个') + '</div>';
+        (db.presets.length ? '没有匹配的模板' : '还没有模板<br>去「拼装」页组合好后点「存为模板」') + '</div>';
       return;
     }
     box.innerHTML = list.map(pr => {
       const active = pr.id === ui.presetId;
-      const title = pr.title || '未命名预设';
+      const title = pr.title || '未命名模板';
       const firstTag = pr.tags && pr.tags.length ? pr.tags[0] : '';
       return '<div class="pitem' + (active ? ' active' : '') + '" data-id="' + pr.id + '"' +
         ' draggable="true" tabindex="0" title="' + esc(title) + '">' +
         '<span class="pdrag" title="拖动排序">⋮⋮</span>' +
         '<span class="pitem-title">' + esc(title) + '</span>' +
         (firstTag ? '<span class="pitem-tags">' + esc(firstTag) + (pr.tags.length > 1 ? '+' + (pr.tags.length - 1) : '') + '</span>' : '') +
-        '<button class="pdel" title="删除预设">✕</button>' +
+        '<button class="pdel" title="删除模板">✕</button>' +
       '</div>';
     }).join('');
     return;
   }
 
   if (tfBar) tfBar.classList.add('hidden');
-  $('#btnNew2').textContent = '＋ 新建编排';
-  $('#listHint').textContent = '点胶囊开关';
+  $('#btnNew2').textContent = '＋ 新建拼装';
+  $('#listHint').textContent = '点击片段开关';
   let list = db.pages.filter(p => {
     if (!q) return true;
     if (p.title.toLowerCase().includes(q)) return true;
     return p.groups.some(g => groupName(g).toLowerCase().includes(q) || capsOf(g).some(c => c.text.toLowerCase().includes(q)));
   });
   // 顺序由用户拖拽决定，不按更新时间重排
-  $('#listCount').textContent = q ? list.length + ' / ' + db.pages.length + ' 个编排' : db.pages.length + ' 个编排';
+  $('#listCount').textContent = q ? list.length + ' / ' + db.pages.length + ' 个拼装' : db.pages.length + ' 个拼装';
 
   if (!list.length) {
     box.innerHTML = '<div class="center-note" style="padding:24px 12px">' +
-      (db.pages.length ? '没有匹配的编排' : '还没有编排<br>点上面新建一个') + '</div>';
+      (db.pages.length ? '没有匹配的拼装' : '还没有拼装<br>点上方按钮新建一个') + '</div>';
     return;
   }
   box.innerHTML = list.map(p => {
     const active = p.id === ui.pageId;
-    const title = p.title || '未命名编排';
+    const title = p.title || '未命名拼装';
     return '<div class="pitem' + (active ? ' active' : '') + '" data-id="' + p.id + '"' +
       ' draggable="true" tabindex="0" title="' + esc(title) + '">' +
       '<span class="pdrag" title="拖动排序">⋮⋮</span>' +
       '<span class="pitem-title">' + esc(title) + '</span>' +
-      '<button class="pdel" title="删除编排">✕</button>' +
+      '<button class="pdel" title="删除拼装">✕</button>' +
     '</div>';
   }).join('');
 }
@@ -1123,11 +1123,11 @@ function renderSidebar() {
 function emptyHTML() {
   return '<div class="empty">' +
     '<div class="eicon">✎</div>' +
-    '<h2>还没有编排页面</h2>' +
-    '<p>新建一个编排页面，先把整段提示词写进去，再点「分割成区域」按行切开。调整好点亮的胶囊后，点「保存预设」就能镜像保存到预设区。</p>' +
+    '<h2>还没有拼装内容</h2>' +
+    '<p>新建一个拼装页面，先把整段提示词粘进来，再点「拆成片段组」。挑好需要启用的片段后，点「存为模板」就能保存为独立成品。</p>' +
     '<div class="row">' +
-      '<button class="btn primary" id="eNew">＋ 新建编排</button>' +
-      '<button class="btn" id="eImport">从记事本导入</button>' +
+      '<button class="btn primary" id="eNew">＋ 新建拼装</button>' +
+      '<button class="btn" id="eImport">从文本导入</button>' +
     '</div></div>';
 }
 
@@ -1136,15 +1136,15 @@ function capHTML(c, color) {
   const col = c.color || color || PALETTE[0];
   return '<div class="cap' + (c.on ? ' on' : '') + (c.folded ? ' folded' : '') + '"' +
     ' data-cid="' + c.id + '" draggable="true" tabindex="0" style="--gc:' + esc(col) + '"' +
-    ' title="' + esc(c.text) + (c.ref || (c.linked && c.linked) ? '（来自胶囊库）' : '') + '">' +
+    ' title="' + esc(c.text) + (c.ref || (c.linked && c.linked) ? '（来自素材库）' : '') + '">' +
     '<span class="dot"></span>' +
-    '<span class="txt">' + (text ? esc(text) : '<i>空胶囊</i>') + '</span>' +
+    '<span class="txt">' + (text ? esc(text) : '<i>空片段</i>') + '</span>' +
     '<span class="cap-acts">' +
-      '<button type="button" data-cprev title="前移一位（或 Alt+←）">' + ICONS.prev + '</button>' +
-      '<button type="button" data-cnext title="后移一位（或 Alt+→）">' + ICONS.next + '</button>' +
-      '<button type="button" data-cfold title="' + (c.folded ? '展开' : '折叠（内容仍然生效）') + '">' + (c.folded ? ICONS.unfold : ICONS.fold) + '</button>' +
-      '<button type="button" data-cedit title="编辑">' + ICONS.edit + '</button>' +
-      '<button type="button" data-cdel title="删除">' + ICONS.del + '</button>' +
+      '<button type="button" data-cprev title="前移一位（Alt+←）">' + ICONS.prev + '</button>' +
+      '<button type="button" data-cnext title="后移一位（Alt+→）">' + ICONS.next + '</button>' +
+      '<button type="button" data-cfold title="' + (c.folded ? '展开内容' : '收起显示（内容仍生效）') + '">' + (c.folded ? ICONS.unfold : ICONS.fold) + '</button>' +
+      '<button type="button" data-cedit title="编辑内容">' + ICONS.edit + '</button>' +
+      '<button type="button" data-cdel title="删除片段">' + ICONS.del + '</button>' +
     '</span></div>';
 }
 
@@ -1158,26 +1158,26 @@ function groupHTML(g) {
   const name = groupName(g);
   return '<section class="group' + (exclusive ? ' is-exclusive' : '') + '" data-gid="' + g.id + '" style="--gc:' + esc(color) + '">' +
     '<div class="ghead">' +
-      '<span class="ghandle" draggable="true" title="拖动调整区域顺序">⋮⋮</span>' +
-      '<span class="gdot" data-gdot style="background:' + esc(color) + '" title="' + (linked ? '颜色跟着胶囊库分类' : '换个颜色') + '"></span>' +
+      '<span class="ghandle" draggable="true" title="拖动调整分组顺序">⋮⋮</span>' +
+      '<span class="gdot" data-gdot style="background:' + esc(color) + '" title="' + (linked ? '颜色跟随素材库分类' : '更换分组颜色') + '"></span>' +
       (linked
         ? '<span class="gname-text" title="' + esc(name) + '">' + esc(name) + '</span>' +
-          '<span class="glink">🔗 胶囊库</span>' +
+          '<span class="glink">素材库</span>' +
           '<button class="gunique' + (exclusive ? ' on' : '') + '" data-gunique title="' +
-            (exclusive ? '唯一模式已激活：点击区域内胶囊仅保留当前一个点亮（再点关闭）' : '激活唯一模式：区域内每次仅点亮一个胶囊') + '">' +
-            (exclusive ? '◉ 唯一' : '唯一') + '</button>'
+            (exclusive ? '单选已开启：组内每次只启用一个片段（再次点击关闭）' : '开启单选：组内每次只启用一个片段') + '">' +
+            (exclusive ? '◉ 单选' : '单选') + '</button>'
         : '<input class="gname" data-gname value="' + esc(name) + '" maxlength="24" spellcheck="false">') +
       '<span class="gcount">' + onN + '/' + caps.length + '</span>' +
       '<div class="spacer"></div>' +
       '<div class="gacts">' +
-        '<button class="gbtn" data-gtoggle title="全选 / 全不选">' + (allOn ? '◉' : '○') + '</button>' +
-        '<button class="gbtn" data-gadd title="' + (linked ? '往胶囊库里加一个胶囊' : '添加胶囊') + '">＋</button>' +
-        '<button class="gbtn" data-gmenu title="更多">⋯</button>' +
+        '<button class="gbtn" data-gtoggle title="全选 / 取消全选">' + (allOn ? '◉' : '○') + '</button>' +
+        '<button class="gbtn" data-gadd title="' + (linked ? '添加到素材库' : '添加片段') + '">＋</button>' +
+        '<button class="gbtn" data-gmenu title="更多操作">⋯</button>' +
       '</div>' +
     '</div>' +
     '<div class="gbody" data-gbody>' +
       caps.map(c => capHTML(c, color)).join('') +
-      '<button class="cap add" data-gadd2>＋ ' + (linked ? '加进胶囊库' : '添加胶囊') + '</button>' +
+      '<button class="cap add" data-gadd2>＋ ' + (linked ? '加进素材库' : '添加片段') + '</button>' +
     '</div>' +
   '</section>';
 }
@@ -1213,19 +1213,19 @@ function syncPresetLinesFromText(pr) {
 
 function savePresetFromCompose(p) {
   const lines = buildOutputLines(p);
-  if (!lines.length) { toast('生成区域还是空的，先点亮至少一个胶囊'); return; }
+  if (!lines.length) { toast('结果预览还是空的，先开启至少一个片段'); return; }
   const t = nowMs();
   const sep = joinSep(p.joinMode);
   const pr = {
     id: uid(),
-    title: (p.title || '').trim() || '未命名预设',
+    title: (p.title || '').trim() || '未命名模板',
     note: '',
     tags: [],
     lines: lines.map(l => ({ text: l.text, color: l.color })),
     text: lines.map(l => l.text).join(sep),
     joinMode: p.joinMode || 'nl',
     customText: false,
-    sourceTitle: (p.title || '').trim() || '未命名编排',
+    sourceTitle: (p.title || '').trim() || '未命名拼装',
     createdAt: t,
     updatedAt: t
   };
@@ -1235,7 +1235,7 @@ function savePresetFromCompose(p) {
   ui.tagAdding = false;
   persistNow();
   switchTab('home');
-  toast('已保存为预设镜像');
+  toast('已存为独立模板');
 }
 
 function sendPresetToCompose(pr) {
@@ -1245,7 +1245,7 @@ function sendPresetToCompose(pr) {
     : presetDisplayText(pr).split(/\r?\n/).map(s => s.trim()).filter(Boolean);
   const page = {
     id: uid(),
-    title: (pr.title || '未命名预设') + ' · 编排',
+    title: (pr.title || '未命名模板') + ' · 拼装',
     createdAt: t,
     updatedAt: t,
     splitMode: 'line',
@@ -1264,7 +1264,7 @@ function sendPresetToCompose(pr) {
   ui.pageId = page.id;
   persistNow();
   switchTab('compose');
-  toast('已根据预设生成新的编排页面');
+  toast('已根据模板新建拼装页面');
 }
 
 function newPreset() {
@@ -1295,18 +1295,18 @@ function newPreset() {
 function duplicatePreset(pr) {
   const copy = JSON.parse(JSON.stringify(pr));
   copy.id = uid();
-  copy.title = (pr.title || '未命名预设') + ' 副本';
+  copy.title = (pr.title || '未命名模板') + ' 副本';
   copy.createdAt = copy.updatedAt = nowMs();
   db.presets.unshift(copy);
   ui.presetId = copy.id;
   ui.presetEdit = false;
   persist(); renderSidebar(); renderMain();
-  toast('已复制为新预设');
+  toast('已复制为新模板');
 }
 
 async function deletePreset(pr) {
-  const ok = await confirmDialog('删除预设',
-    '确定删除「' + esc(pr.title || '未命名预设') + '」？<br>这只删除预设本身，不影响「编排」和「胶囊库」。',
+  const ok = await confirmDialog('删除模板',
+    '确定删除「' + esc(pr.title || '未命名模板') + '」？<br>只删除这个模板本身，不影响「拼装」和「素材库」。',
     '删除', true);
   if (!ok) return;
   pushUndo('删除预设', 'presets');
@@ -1315,12 +1315,12 @@ async function deletePreset(pr) {
   ui.presetId = db.presets.length ? db.presets[Math.min(idx, db.presets.length - 1)].id : null;
   ui.presetEdit = false;
   persist(); renderSidebar(); renderMain();
-  toast('已删除预设', { label: '撤销', fn: undoLast });
+  toast('已删除模板', { label: '撤销', fn: undoLast });
 }
 
 function exportPresetMarkdown(pr) {
   const out = presetDisplayText(pr);
-  let md = '# ' + (pr.title || '未命名预设') + '\n\n';
+  let md = '# ' + (pr.title || '未命名模板') + '\n\n';
   if (pr.tags && pr.tags.length) md += '标签：' + pr.tags.map(t => '#' + t).join(' ') + '\n\n';
   if (pr.note) md += '> ' + pr.note + '\n\n';
   md += out + '\n';
@@ -1345,10 +1345,10 @@ function renderHome(main) {
   syncFloatBar();
   const pr = curPreset();
   if (!pr) {
-    main.innerHTML = '<div class="preset-wrap"><div class="empty"><div class="eicon">✦</div><h2>还没有预设</h2>' +
-      '<p>预设来源于「编排」生成区域的单次镜像。去「编排」组合好胶囊，点击生成区右上角的「保存预设」，就会保存在这里；保存后可独立改标题、加标签或进入文字编辑模式。</p>' +
-      '<div class="row"><button class="btn primary" id="hGo">去编排</button>' +
-      '<button class="btn" id="hNew">＋ 新建空白预设</button></div></div></div>';
+    main.innerHTML = '<div class="preset-wrap"><div class="empty"><div class="eicon">✦</div><h2>还没有模板</h2>' +
+      '<p>模板是保存下来的成品提示词。去「拼装」页组合好片段，点右上角「存为模板」就会保存到这里；保存后可独立改标题、加标签或直接改字。</p>' +
+      '<div class="row"><button class="btn primary" id="hGo">去拼装</button>' +
+      '<button class="btn" id="hNew">＋ 新建空白模板</button></div></div></div>';
     $('#hGo').onclick = () => switchTab('compose');
     $('#hNew').onclick = newPreset;
     return;
@@ -1376,46 +1376,46 @@ function renderHome(main) {
             const pal = currentPalette();
             return '<div class="pblk" style="--c:' + pal[i % pal.length] + '">' + esc(l) + '</div>';
           }).join('')
-        : '<div class="pempty">这个预设还没有内容。点击右上角「✎ 文字编辑」即可直接输入或修改内容。</div>');
+        : '<div class="pempty">这个模板还没有内容。点击右上角「编辑文字」即可直接输入。</div>');
 
   main.innerHTML =
     '<div class="preset-wrap">' +
       '<section class="preset-hero">' +
         '<div class="preset-hero-top">' +
           '<div class="preset-title-wrap">' +
-            '<input class="preset-title-input" id="presetTitleInput" value="' + esc(pr.title) + '" placeholder="未命名预设" maxlength="100">' +
+            '<input class="preset-title-input" id="presetTitleInput" value="' + esc(pr.title) + '" placeholder="未命名模板" maxlength="100">' +
             '<input class="preset-note-input" id="presetNoteInput" value="' + esc(pr.note || '') + '" placeholder="添加备注或适用场景说明（可选）…" maxlength="160">' +
           '</div>' +
           '<div class="preset-actions">' +
             '<button class="btn' + (ui.presetEdit ? ' primary' : '') + '" id="btnPresetEdit">' +
-              (ui.presetEdit ? '✓ 完成编辑' : '✎ 文字编辑') + '</button>' +
-            '<button class="target-chip ext-only" id="hTarget" data-ext-target title="点击选择接收输入框或调整发送选项"><span class="tdot"></span><span class="tname">自动匹配</span></button>' +
-            '<button class="btn send-btn ext-only" id="hSend" title="跨标签页发送到目标输入框">发送</button>' +
-            '<button class="btn' + (ui.presetEdit ? '' : ' primary') + '" id="hCopy">复制提示词</button>' +
-            '<button class="icon-btn" id="btnPresetMenu" title="更多">⋯</button>' +
+              (ui.presetEdit ? '完成编辑' : '编辑文字') + '</button>' +
+            '<button class="target-chip ext-only" id="hTarget" data-ext-target title="点击选择接收网页或发送设置"><span class="tdot"></span><span class="tname">发往当前页</span></button>' +
+            '<button class="btn send-btn ext-only" id="hSend" title="把内容直接填入目标网页输入框">发送</button>' +
+            '<button class="btn' + (ui.presetEdit ? '' : ' copy-main-btn') + '" id="hCopy">复制全文</button>' +
+            '<button class="icon-btn" id="btnPresetMenu" title="更多操作">⋯</button>' +
           '</div>' +
         '</div>' +
         '<div class="preset-tags" id="presetTags">' + tagsHTML + '</div>' +
         '<div class="home-sub">' +
           '<span id="presetStats">' + segCount + ' 段 · ' + out.length + ' 字 · ≈' + estTokens(out) + ' tokens</span>' +
           '<span>保存于 ' + fmtTime(pr.createdAt) + '</span>' +
-          (pr.sourceTitle ? '<span>镜像自「' + esc(pr.sourceTitle) + '」</span>' : '') +
-          (pr.customText ? '<span class="preset-badge-edited">已手动编辑 · 独立于编排</span>' : '') +
+          (pr.sourceTitle ? '<span>来自「' + esc(pr.sourceTitle) + '」</span>' : '') +
+          (pr.customText ? '<span class="preset-badge-edited">已独立修改</span>' : '') +
         '</div>' +
       '</section>' +
       (vars.length ? '<div class="preset-vars" id="presetVars">' + renderVarFields(vars) + '</div>' : '') +
       (ui.presetEdit
         ? '<section class="preset-editor-card">' +
             '<div class="preset-editor-bar">' +
-              '<span class="edit-pill">✎ 文字编辑模式</span>' +
-              '<span class="edit-tip">仅修改当前预设，与「编排」「胶囊库」完全脱钩</span>' +
+              '<span class="edit-pill">文字编辑</span>' +
+              '<span class="edit-tip">只修改当前模板，不影响「拼装」和「素材库」</span>' +
               '<div style="flex:1"></div>' +
-              '<button class="btn sm primary" id="btnPresetDone">✓ 完成编辑</button>' +
+              '<button class="btn sm primary" id="btnPresetDone">完成编辑</button>' +
             '</div>' +
-            '<textarea class="preset-textarea" id="presetTextarea" spellcheck="false" placeholder="在这里自由修改预设文字…">' + esc(out) + '</textarea>' +
+            '<textarea class="preset-textarea" id="presetTextarea" spellcheck="false" placeholder="在这里自由修改模板文字…">' + esc(out) + '</textarea>' +
           '</section>'
         : '<div class="preview" id="preview">' + blocks +
-            '<div class="copy-hint">⧉ 点一下整段复制</div>' +
+            '<div class="copy-hint">点击预览区复制全文</div>' +
           '</div>') +
     '</div>';
 
@@ -1525,11 +1525,11 @@ function renderHome(main) {
 
   const doCopy = () => {
     const raw = presetDisplayText(pr);
-    if (!raw.trim()) { toast('这个预设还是空的'); return; }
+    if (!raw.trim()) { toast('这个模板还是空的'); return; }
     const res = applyVars(raw);
     copyText(res.text, res.replaced
-      ? '已替换变量并复制「' + (pr.title || '未命名预设') + '」'
-      : '已复制「' + (pr.title || '未命名预设') + '」');
+      ? '已替换变量并复制「' + (pr.title || '未命名模板') + '」'
+      : '已复制「' + (pr.title || '未命名模板') + '」');
   };
   $('#hCopy').onclick = doCopy;
   const hSend = $('#hSend');
@@ -1542,11 +1542,11 @@ function renderHome(main) {
 
   $('#btnPresetMenu').onclick = e => {
     showMenu(e.currentTarget, [
-      { label: '以此新建编排', fn: () => sendPresetToCompose(pr) },
-      { label: '复制这个预设', fn: () => duplicatePreset(pr) },
+      { label: '以此新建拼装', fn: () => sendPresetToCompose(pr) },
+      { label: '复制这个模板', fn: () => duplicatePreset(pr) },
       { label: '导出为 Markdown', fn: () => exportPresetMarkdown(pr) },
       { sep: true },
-      { label: '删除这个预设', danger: true, fn: () => deletePreset(pr) }
+      { label: '删除这个模板', danger: true, fn: () => deletePreset(pr) }
     ]);
   };
 }
@@ -1554,9 +1554,9 @@ function renderHome(main) {
 function libCapHTML(cat, c) {
   const col = c.color || cat.color;
   return '<div class="libcap" data-cid="' + c.id + '" draggable="true" style="--c:' + esc(col) + '">' +
-    '<span class="libdrag" title="拖动调整胶囊顺序">⋮⋮</span>' +
+    '<span class="libdrag" title="拖动调整片段顺序">⋮⋮</span>' +
     '<button class="lcdot" data-lcolor title="改颜色" style="background:' + esc(col) + '"></button>' +
-    '<div class="lctext">' + (c.text.trim() ? esc(c.text) : '<i style="opacity:.55">空胶囊</i>') + '</div>' +
+    '<div class="lctext">' + (c.text.trim() ? esc(c.text) : '<i style="opacity:.55">空片段</i>') + '</div>' +
     '<div class="lcacts">' +
       '<button type="button" data-ledit title="编辑">' + ICONS.edit + '</button>' +
       '<button type="button" class="del" data-ldel title="删除">' + ICONS.del + '</button>' +
@@ -1569,7 +1569,7 @@ function renderLibrary(main) {
   const cat = getCat(ui.catId);
   if (!cat) {
     main.innerHTML = '<div class="lib-wrap"><div class="empty"><div class="eicon">🗂</div><h2>还没有分类</h2>' +
-      '<p>一个分类是一组可复用的胶囊。把分类链接到编排里的区块，之后改这里，所有链接的地方一起变。</p>' +
+      '<p>每个分类用来存放一组可复用的常用片段。引用到「拼装」页后，改这里的内容，所有引用处都会同步更新。</p>' +
       '<div class="row"><button class="btn primary" id="lNew">＋ 新建分类</button></div></div></div>';
     $('#lNew').onclick = newCategory;
     return;
@@ -1578,16 +1578,16 @@ function renderLibrary(main) {
   main.innerHTML =
     '<div class="lib-wrap">' +
     '<div class="lib-head">' +
-      '<button class="gdot" id="libDot" style="width:12px;height:12px;background:' + esc(cat.color) + '" title="改分类颜色"></button>' +
+      '<button class="gdot" id="libDot" style="width:12px;height:12px;background:' + esc(cat.color) + '" title="更换分类颜色"></button>' +
       '<input class="lib-name" id="libName" value="' + esc(cat.name) + '" maxlength="24" spellcheck="false">' +
-      '<span class="lib-count">' + cat.caps.length + ' 个胶囊</span>' +
+      '<span class="lib-count">' + cat.caps.length + ' 个片段</span>' +
       '<div style="flex:1"></div>' +
-      '<button class="btn" id="libLink">🔗 链接到预设</button>' +
+      '<button class="btn" id="libLink">引用到拼装</button>' +
       '<button class="btn danger" id="libDel">删除分类</button>' +
     '</div>' +
     '<div class="lib-body" id="libBody">' +
       cat.caps.map(c => libCapHTML(cat, c)).join('') +
-      '<button class="addlibcap" id="libAdd">＋ 添加胶囊</button>' +
+      '<button class="addlibcap" id="libAdd">＋ 添加片段</button>' +
     '</div></div>';
 
   $('#libDot').onclick = e => {
@@ -1595,7 +1595,7 @@ function renderLibrary(main) {
       cat.color = c;
       harmonizeGroupCaps(cat.color, cat.caps, false, true);
       persist(); renderSidebar(); renderMain();
-      toast('分类颜色已改，组内胶囊已匹配同色系');
+      toast('分类颜色已改，组内片段已匹配同色系');
     }, { groupLevel: true });
   };
 
@@ -1654,7 +1654,7 @@ function bindLibDrag(cat) {
     cat.caps.splice(idx, 0, item);
     clear(); dragCid = null; dropTarget = null;
     persist(); renderMain();
-    toast('胶囊顺序已更新（关联区块已同步）');
+    toast('片段顺序已更新（引用分组已同步）');
   });
 }
 
@@ -1679,7 +1679,7 @@ function renderColorStylePanel() {
 
 function renderLibSidebar() {
   $('#btnNew2').textContent = '＋ 新建分类';
-  $('#listHint').textContent = '分类可链接到编排';
+  $('#listHint').textContent = '修改后同步到拼装';
   renderColorStylePanel();
   const q = ui.query.trim().toLowerCase();
   const list = db.library.filter(c =>
@@ -1705,8 +1705,8 @@ function renderLibSidebar() {
 
 function tabNewBtnText(tab) {
   if (tab === 'library') return '＋ 新建分类';
-  if (tab === 'compose') return '＋ 新建编排';
-  return '＋ 新建预设';
+  if (tab === 'compose') return '＋ 新建拼装';
+  return '＋ 新建模板';
 }
 
 function switchTab(tab) {
@@ -1740,8 +1740,8 @@ function newCategory() {
 async function deleteCategory(cat) {
   const linked = db.pages.reduce((n, p) => n + p.groups.filter(g => g.libId === cat.id).length, 0);
   const ok = await confirmDialog('删除分类',
-    '删除「' + esc(cat.name) + '」和里面的 ' + cat.caps.length + ' 个胶囊？' +
-    (linked ? '<br><br><b style="color:var(--danger)">有 ' + linked + ' 个编排区块正链接这个分类，删除后它们会变成空区块。</b>' : ''),
+    '删除「' + esc(cat.name) + '」和里面的 ' + cat.caps.length + ' 个片段？' +
+    (linked ? '<br><br><b style="color:var(--danger)">有 ' + linked + ' 个拼装分组正在引用这个分类，删除后它们会变为空分组。</b>' : ''),
     '删除', true);
   if (!ok) return;
   db.library = db.library.filter(c => c.id !== cat.id);
@@ -1756,15 +1756,15 @@ function openLibCapEditor(cat, cid) {
   const linked = db.pages.reduce((n, p) => n + p.groups.filter(g => g.libId === cat.id).length, 0);
 
   openModal({
-    title: (cap ? '编辑' : '新建') + '胶囊 · ' + cat.name,
+    title: (cap ? '编辑' : '新建') + '片段 · ' + cat.name,
     body:
       '<div class="field" style="margin-bottom:8px">' +
         '<textarea class="textarea" id="libCapText" style="min-height:180px" placeholder="写一段可复用的提示词片段">' +
           esc(cap ? cap.text : '') +
         '</textarea>' +
         '<div class="desc">' + (linked
-          ? '这个分类正被 ' + linked + ' 个编排区块链接，改完这些区块会一起变。'
-          : '还没有编排区块链接这个分类。') + '　⌘/Ctrl + Enter 保存。</div>' +
+          ? '这个分类正被 ' + linked + ' 个拼装分组引用，修改后会同步更新。'
+          : '还没有拼装分组引用这个分类。') + '　⌘/Ctrl + Enter 保存。</div>' +
       '</div>',
     footer: '<div style="flex:1"></div><button class="btn" id="libCapCancel">取消</button>' +
       '<button class="btn primary" id="libCapSave">保存</button>',
@@ -1776,7 +1776,7 @@ function openLibCapEditor(cat, cid) {
         if (!text.trim()) {
           if (cap) { cat.caps = cat.caps.filter(c => c.id !== cap.id); }
           close(); persist(); renderSidebar(); renderMain();
-          if (cap) toast('空胶囊已删除');
+          if (cap) toast('空片段已删除');
           return;
         }
         if (cap) cap.text = text;
@@ -1807,7 +1807,7 @@ function deleteLibCap(cat, cid) {
   const c = cat.caps.find(x => x.id === cid);
   if (!c) return;
   const preview = c.text.replace(/\s+/g, ' ').slice(0, 40);
-  confirmDialog('删除胶囊', '删除「' + esc(preview) + (c.text.length > 40 ? '…' : '') + '」？所有链接区块都会少这一条。', '删除', true)
+  confirmDialog('删除片段', '删除「' + esc(preview) + (c.text.length > 40 ? '…' : '') + '」？所有引用分组都会少这一条。', '删除', true)
     .then(ok => {
       if (!ok) return;
       cat.caps = cat.caps.filter(x => x.id !== cid);
@@ -1817,17 +1817,17 @@ function deleteLibCap(cat, cid) {
 }
 
 function openPagePicker(cat) {
-  if (!db.pages.length) { toast('还没有预设，先去「编排」建一个'); return; }
+  if (!db.pages.length) { toast('还没有拼装，先去「拼装」页新建一个'); return; }
   const chosen = new Set();
 
   openModal({
     title: '把「' + cat.name + '」链接到（可多选）',
     body: '<div class="picklist">' + db.pages.map(p =>
         '<button class="pickrow" data-pid="' + p.id + '">' +
-          '<span class="pname"><span class="pcheck">✓</span><span>' + esc(p.title || '未命名预设') + '</span></span>' +
+          '<span class="pname"><span class="pcheck">✓</span><span>' + esc(p.title || '未命名拼装') + '</span></span>' +
           '<span class="pmeta">' + p.groups.length + ' 个区域</span>' +
         '</button>').join('') + '</div>' +
-      '<div style="margin-top:9px;font-size:11px;color:var(--muted);line-height:1.6">会在这个预设末尾新增一个链接区域，内容从胶囊库实时读取。</div>',
+      '<div style="margin-top:9px;font-size:11px;color:var(--muted);line-height:1.6">会在这个拼装末尾新增一个引用分组，内容从素材库实时读取。</div>',
     footer: '<span id="pickCount" style="font-size:11px;color:var(--muted)">已选 0 个</span>' +
       '<div style="flex:1"></div>' +
       '<button class="btn" id="pickCancel">取消</button>' +
@@ -1861,7 +1861,7 @@ function openPagePicker(cat) {
         });
         persist(); close();
         if (first) { ui.pageId = first.id; switchTab('compose'); }
-        toast('已链接到 ' + n + ' 个预设');
+        toast('已引用到 ' + n + ' 个拼装');
       };
       sync();
     }
@@ -1869,19 +1869,19 @@ function openPagePicker(cat) {
 }
 
 function openCatPicker(p) {
-  if (!db.library.length) { toast('胶囊库还没有分类，先去「胶囊库」建一个'); return; }
+  if (!db.library.length) { toast('素材库还没有分类，先去「素材库」建一个'); return; }
   const chosen = new Set();
 
   openModal({
-    title: '链接胶囊库分类（可多选）',
+    title: '引用素材库分类（可多选）',
     body: '<div class="picklist">' + db.library.map(c =>
         '<button class="pickrow" data-cid="' + c.id + '">' +
           '<span class="pname"><span class="pcheck">✓</span>' +
             '<span class="gdot" style="display:inline-block;vertical-align:middle;margin-right:7px;background:' + esc(c.color) + '"></span>' +
             esc(c.name) + '</span>' +
-          '<span class="pmeta">' + c.caps.length + ' 个胶囊</span>' +
+          '<span class="pmeta">' + c.caps.length + ' 个片段</span>' +
         '</button>').join('') + '</div>' +
-      '<div style="margin-top:9px;font-size:11px;color:var(--muted);line-height:1.6">可多选。链接后区域内容来自胶囊库，改胶囊库会同步到所有链接它的预设。</div>',
+      '<div style="margin-top:9px;font-size:11px;color:var(--muted);line-height:1.6">可多选。引用后分组内容来自素材库，改素材库会同步到所有引用它的拼装。</div>',
     footer: '<span id="pickCount" style="font-size:11px;color:var(--muted)">已选 0 个</span>' +
       '<div style="flex:1"></div>' +
       '<button class="btn" id="pickCancel">取消</button>' +
@@ -1922,13 +1922,13 @@ function openCatPicker(p) {
 
 /* 单选：把单个胶囊链接进某个分类 */
 function openCatPickerSingle(title, onPick) {
-  if (!db.library.length) { toast('胶囊库还没有分类，先去「胶囊库」建一个'); return; }
+  if (!db.library.length) { toast('素材库还没有分类，先去「素材库」建一个'); return; }
   openModal({
     title: title,
     body: '<div class="picklist">' + db.library.map(c =>
         '<button class="pickrow" data-cid="' + c.id + '">' +
           '<span><span class="gdot" style="display:inline-block;vertical-align:middle;margin-right:7px;background:' + esc(c.color) + '"></span>' + esc(c.name) + '</span>' +
-          '<span class="pmeta">' + c.caps.length + ' 个胶囊</span>' +
+          '<span class="pmeta">' + c.caps.length + ' 个片段</span>' +
         '</button>').join('') + '</div>',
     onMount: (el, close) => {
       $$('.pickrow', el).forEach(b => {
@@ -1972,32 +1972,32 @@ function renderMain() {
   main.innerHTML =
     '<div class="compose-wrap' + (isSplit ? ' is-split' : '') + '">' +
     '<div class="page-head">' +
-      '<input class="title-input" id="titleInput" value="' + esc(p.title) + '" placeholder="未命名编排" maxlength="80">' +
-      (!draft ? '<button class="btn sm ghost" id="btnLayoutToggle" title="切换上下视图 / 左右分栏视图">' +
+      '<input class="title-input" id="titleInput" value="' + esc(p.title) + '" placeholder="未命名拼装" maxlength="80">' +
+      (!draft ? '<button class="btn sm ghost" id="btnLayoutToggle" title="切换上下视图 / 左右分栏">' +
         (isSplit ? '☰ 上下视图' : '◫ 分栏视图') + '</button>' : '') +
-      '<button class="icon-btn" id="btnPageMenu" title="更多">⋯</button>' +
+      '<button class="icon-btn" id="btnPageMenu" title="更多操作">⋯</button>' +
     '</div>' +
     '<div class="compose-body' + (isSplit ? ' is-split' : '') + '">' +
     '<div class="output">' +
       '<div class="ohead">' +
-        '<span class="otitle"><span class="olive"></span>' + (draft ? '输入提示词' : '生成区域') + '</span>' +
+        '<span class="otitle"><span class="olive"></span>' + (draft ? '输入提示词' : '结果预览') + '</span>' +
         '<span class="ometa" id="oMeta"></span>' +
         '<div class="spacer"></div>' +
         (draft
           ? segHTML +
-            '<button class="btn sm" id="btnLinkDraft">🔗 链接胶囊库</button>' +
-            '<button class="btn sm primary" id="btnSplit">分割成区域</button>'
+            '<button class="btn sm" id="btnLinkDraft">引用素材库</button>' +
+            '<button class="btn sm primary" id="btnSplit">拆成片段组</button>'
           : joinSelHTML +
             '<button class="btn sm ghost" id="btnAllOn">全开</button>' +
             '<button class="btn sm ghost" id="btnAllOff">全关</button>' +
-            '<button class="target-chip ext-only" id="btnTargetOut" data-ext-target title="点击选择接收输入框或调整发送选项"><span class="tdot"></span><span class="tname">自动匹配</span></button>' +
-            '<button class="btn sm send-btn ext-only" id="btnSendOut" title="跨标签页发送到目标输入框">发送</button>' +
-            '<button class="btn sm" id="btnCopyOut">复制</button>' +
-            '<button class="btn sm primary" id="btnSavePreset" title="保存当前生成区域的单次镜像到预设">保存预设</button>') +
+            '<button class="target-chip ext-only" id="btnTargetOut" data-ext-target title="点击选择接收网页或发送设置"><span class="tdot"></span><span class="tname">发往当前页</span></button>' +
+            '<button class="btn sm send-btn ext-only" id="btnSendOut" title="把结果直接填入目标网页输入框">发送</button>' +
+            '<button class="btn sm copy-main-btn" id="btnCopyOut">复制</button>' +
+            '<button class="btn sm" id="btnSavePreset" title="把当前结果存为独立模板">存为模板</button>') +
       '</div>' +
       (draft
         ? '<div class="editor" id="editorBox">' +
-            '<textarea class="obody" id="outBody" spellcheck="false" placeholder="把整段提示词粘进来，一行一段。写完点右上角「分割成区域」"></textarea>' +
+            '<textarea class="obody" id="outBody" spellcheck="false" placeholder="把整段提示词粘进来，一行一段。写完点右上角「拆成片段组」"></textarea>' +
           '</div>'
         : '<div class="olist" id="olist"></div>') +
       '<div class="ofoot" id="varBox"></div>' +
@@ -2005,15 +2005,14 @@ function renderMain() {
     (draft
       ? '<div class="draft-hint">' +
           '<div class="dh-icon">✂</div>' +
-          '<div><b>还没有分区</b>' +
-          '<p>上面这段文字会按行切开：<kbd>分割成区域</kbd> 之后，每一行变成一个独立区域，各自一个颜色，' +
-          '生成区也会按区域上色。之后改内容，点下面气泡上的 ✎ 就行。</p></div>' +
+          '<div><b>还没有拆分</b>' +
+          '<p>上面的文字会按行切开：点 <kbd>拆成片段组</kbd> 后，每行变成独立可开关的彩色片段。需要调整内容时，点击片段右侧的编辑图标即可。</p></div>' +
         '</div>'
       : '<div class="groups" id="groups">' +
           p.groups.map(groupHTML).join('') +
           '<div class="addrow">' +
-            '<button class="addgroup" id="btnAddGroup">＋ 新建区域</button>' +
-            '<button class="addgroup" id="btnLinkGroup">🔗 链接胶囊库</button>' +
+            '<button class="addgroup" id="btnAddGroup">＋ 新建分组</button>' +
+            '<button class="addgroup" id="btnLinkGroup">引用素材库</button>' +
           '</div>' +
         '</div>') +
     '</div></div>';
@@ -2052,7 +2051,7 @@ function renderOutputList(p) {
   if (!box) return;
   const lines = buildOutputLines(p);
   if (!lines.length) {
-    box.innerHTML = '<div class="oempty">还没有点亮的气泡。点下面的气泡，它就会出现在这里。</div>';
+    box.innerHTML = '<div class="oempty">还没有启用的片段。点击下面的片段，它就会出现在这里。</div>';
     return;
   }
   const seenByGroup = {};
@@ -2207,7 +2206,7 @@ function bindMain(p) {
 
   $('#btnPageMenu').onclick = e => {
     const items = [
-      { label: '复制这个预设', fn: () => duplicatePage(p) },
+      { label: '复制这个拼装', fn: () => duplicatePage(p) },
       { label: '导出为 Markdown', fn: () => exportMarkdown(p) }
     ];
     if (!isDraft) {
@@ -2215,7 +2214,7 @@ function bindMain(p) {
       items.push({ label: '批量替换文字', fn: () => openReplace(p) });
     }
     items.push({ sep: true });
-    items.push({ label: '删除这个预设', danger: true, fn: () => deletePage(p) });
+    items.push({ label: '删除这个拼装', danger: true, fn: () => deletePage(p) });
     showMenu(e.currentTarget, items);
   };
 
@@ -2244,9 +2243,9 @@ function bindMain(p) {
   const btnCopy = $('#btnCopyOut');
   if (btnCopy) btnCopy.onclick = () => {
     const raw = buildOutput(p);
-    if (!raw.trim()) { toast('生成区域还是空的'); return; }
+    if (!raw.trim()) { toast('结果预览还是空的'); return; }
     const res = applyVars(raw);
-    copyText(res.text, res.replaced ? '已替换变量并复制全部内容' : '已复制生成区域的全部内容');
+    copyText(res.text, res.replaced ? '已替换变量并复制全部内容' : '已复制全部结果');
   };
 
   const btnSendOut = $('#btnSendOut');
@@ -2265,7 +2264,7 @@ function bindMain(p) {
     if (!n) { toast('已经全亮了'); return; }
     p.groups.forEach(g => setAllCaps(g, true));
     persist(); renderMain();
-    toast('点亮了 ' + n + ' 个胶囊');
+    toast('启用了 ' + n + ' 个片段');
   };
 
   const btnOff = $('#btnAllOff');
@@ -2275,7 +2274,7 @@ function bindMain(p) {
     if (!n) { toast('已经全灭了'); return; }
     p.groups.forEach(g => setAllCaps(g, false));
     persist(); renderMain();
-    toast('熄灭了 ' + n + ' 个胶囊');
+    toast('关闭了 ' + n + ' 个片段');
   };
 
   const btnGroup = $('#btnAddGroup');
@@ -2363,7 +2362,7 @@ function nudgeCap(p, gid, cid, dir) {
   renderMain();
   const movedEl = document.querySelector('.group[data-gid="' + gid + '"] .cap[data-cid="' + cid + '"]');
   if (movedEl) movedEl.focus();
-  if (linked) toast('顺序已调整，胶囊库已同步修改');
+  if (linked) toast('顺序已调整，素材库已同步更新');
 }
 
 function bindGroups(p) {
@@ -2448,8 +2447,8 @@ function bindGroups(p) {
       p.updatedAt = nowMs();
       persist(); renderMain();
       toast(g.exclusive
-        ? (trimmed ? '已激活唯一模式，仅保留当前首个点亮胶囊' : '已激活唯一模式：区域内仅点亮一个胶囊')
-        : '已关闭唯一模式');
+        ? (trimmed ? '已开启单选，仅保留当前首个启用片段' : '已开启单选：组内每次只启用一个片段')
+        : '已关闭单选');
       return;
     }
     const gm = e.target.closest('[data-gmenu]');
@@ -2472,7 +2471,7 @@ function bindGroups(p) {
         harmonizeGroupCaps(g.color, g.caps, true, true);
         p.updatedAt = nowMs();
         persist(); renderSidebar(); renderMain();
-        toast('区块颜色已改，组内胶囊已匹配同色系');
+        toast('分组颜色已改，组内片段已匹配同色系');
       }, { groupLevel: true });
       return;
     }
@@ -2649,7 +2648,7 @@ function moveCap(p, srcGid, cid, dstGid, beforeCid, after) {
   if (!src || !dst) return;
   if (isLinked(src) || isLinked(dst)) {
     if (!(isLinked(src) && isLinked(dst) && src.libId === dst.libId)) {
-      toast('跨区块拖动不支持与胶囊库混移，请在当前链接区块内调整顺序');
+      toast('跨分组拖动暂不支持混入引用分组，请在当前分组内调整顺序');
       return;
     }
     const cat = getCat(src.libId);
@@ -2665,7 +2664,7 @@ function moveCap(p, srcGid, cid, dstGid, beforeCid, after) {
     cat.caps.splice(idx, 0, cap);
     p.updatedAt = nowMs();
     persist(); renderMain();
-    toast('顺序已更新，胶囊库已同步修改');
+    toast('顺序已更新，素材库已同步更新');
     return;
   }
   const i = src.caps.findIndex(c => c.id === cid);
@@ -2738,7 +2737,7 @@ async function resplit(p) {
   if (!out.trim()) { toast('生成区是空的'); return; }
   const ok = await confirmDialog('撤销分区',
     '现在的 ' + p.groups.length + ' 个区域（含名字、颜色、熄灭状态）会全部取消，文字回到上面的编辑框，你可以重新分割。<br><br>' +
-    '胶囊文字不会丢。',
+    '片段文字不会丢。',
     '撤销分区', true);
   if (!ok) return;
   pushUndo('撤销分区');
@@ -2766,8 +2765,8 @@ function addGroup(p) {
 function saveGroupToLibrary(p, g) {
   if (isLinked(g)) return;
   const caps = capsOf(g);
-  if (!caps.length) { toast('这个区域还没有胶囊'); return; }
-  pushUndo('存为胶囊库分类');
+  if (!caps.length) { toast('这个分组还没有片段'); return; }
+  pushUndo('存为素材库分类');
 
   const cat = { id: uid(), name: groupName(g), color: g.color, caps: [] };
   db.library.push(cat);
@@ -2804,9 +2803,9 @@ function groupMenu(anchor, p, g) {
     { sep: true }
   ];
   if (linked) {
-    items.push({ label: '去胶囊库改这个分类', fn: () => { ui.catId = g.libId; switchTab('library'); } });
-    items.push({ label: '取消链接', danger: true, fn: async () => {
-      const ok = await confirmDialog('取消链接', '把这个区域从页面移除？胶囊库里的分类和内容不受影响。', '取消链接', true);
+    items.push({ label: '去素材库编辑这个分类', fn: () => { ui.catId = g.libId; switchTab('library'); } });
+    items.push({ label: '取消引用', danger: true, fn: async () => {
+      const ok = await confirmDialog('取消引用', '把这个分组从当前拼装移除？素材库里的分类和内容不受影响。', '取消引用', true);
       if (!ok) return;
       pushUndo('取消链接');
       p.groups.splice(i, 1);
@@ -2814,10 +2813,10 @@ function groupMenu(anchor, p, g) {
       toast('已取消链接', { label: '撤销', fn: undoLast });
     } });
   } else {
-    items.push({ label: '存为胶囊库分类并链接', fn: () => saveGroupToLibrary(p, g) });
-    items.push({ label: '清空这个区域', danger: true, fn: async () => {
-      if (!caps.length) { toast('这个区域已经是空的'); return; }
-      const ok = await confirmDialog('清空区域', '删除「' + esc(groupName(g)) + '」里的 ' + caps.length + ' 个胶囊？', '清空', true);
+    items.push({ label: '存为素材库分类并引用', fn: () => saveGroupToLibrary(p, g) });
+    items.push({ label: '清空这个分组', danger: true, fn: async () => {
+      if (!caps.length) { toast('这个分组已经是空的'); return; }
+      const ok = await confirmDialog('清空分组', '删除「' + esc(groupName(g)) + '」里的 ' + caps.length + ' 个片段？', '清空', true);
       if (!ok) return;
       pushUndo('清空区域');
       g.caps = [];
@@ -2826,7 +2825,7 @@ function groupMenu(anchor, p, g) {
     } });
     items.push({ label: '删除这个区域', danger: true, fn: async () => {
       if (p.groups.length <= 1) { toast('至少保留一个区域'); return; }
-      const ok = await confirmDialog('删除区域', '删除「' + esc(groupName(g)) + '」及里面的 ' + caps.length + ' 个胶囊？', '删除', true);
+      const ok = await confirmDialog('删除分组', '删除「' + esc(groupName(g)) + '」及里面的 ' + caps.length + ' 个片段？', '删除', true);
       if (!ok) return;
       pushUndo('删除区域');
       p.groups.splice(i, 1);
@@ -2847,20 +2846,20 @@ function openCapEditor(p, gid, cid, isNew) {
   const cat = linked ? getCat(g.libId) : null;
 
   openModal({
-    title: (isNew ? '新建胶囊 · ' : '编辑胶囊 · ') + groupName(g),
+    title: (isNew ? '新建片段 · ' : '编辑片段 · ') + groupName(g),
     body:
       '<div class="field" style="margin-bottom:8px">' +
         '<textarea class="textarea" id="capText" style="min-height:190px" placeholder="写一段提示词片段，比如：语气轻松，不夸张、不用感叹号">' +
           esc(cap ? cap.text : '') +
         '</textarea>' +
         '<div class="desc">' + (linked
-          ? '这个区域链接了胶囊库分类「' + esc(cat ? cat.name : '') + '」，改这里会同步到所有链接它的预设。'
+          ? '这个分组引用了素材库分类「' + esc(cat ? cat.name : '') + '」，修改后会同步到所有引用它的拼装。'
           : '这一段的文字会整段拼进生成区。') + '　⌘/Ctrl + Enter 保存。</div>' +
       '</div>' +
       (cap ? '<label class="checkline" style="margin-top:4px"><input type="checkbox" id="capOn"' + (cap.on ? ' checked' : '') + '>保存后保持点亮</label>' : ''),
     footer: (linked
         ? '<div class="spacer"></div>'
-        : '<button class="btn" id="capLink" title="把它加进胶囊库，之后两边同步">🔗 链接到胶囊库</button><div class="spacer"></div>') +
+        : '<button class="btn" id="capLink" title="加入素材库，之后多处同步">引用到素材库</button><div class="spacer"></div>') +
       '<button class="btn" id="capCancel">取消</button>' +
       '<button class="btn primary" id="capSave">保存</button>',
     onMount: (el, close) => {
@@ -2897,7 +2896,7 @@ function openCapEditor(p, gid, cid, isNew) {
           if (cap) {
             removeCap(g, cap.id);
             persist(); renderMain(); close();
-            toast('空胶囊已删除');
+            toast('空片段已删除');
           } else {
             close();
           }
@@ -2932,13 +2931,13 @@ function deleteCap(p, gid, cid) {
   if (!cap) return;
   const preview = cap.text.replace(/\s+/g, ' ').slice(0, 40);
   const linked = isLinked(g);
-  confirmDialog('删除胶囊',
+  confirmDialog('删除片段',
     '确定删除「' + esc(preview) + (cap.text.length > 40 ? '…' : '') + '」？' +
-    (linked ? '<br><br><b style="color:var(--danger)">这个区域链接了胶囊库，删除会从胶囊库里移除，所有链接它的预设都会少这一条。</b>' : ''),
+    (linked ? '<br><br><b style="color:var(--danger)">这个分组引用了素材库，删除会同步移除素材库里的这一条。</b>' : ''),
     '删除', true)
     .then(ok => {
       if (!ok) return;
-      pushUndo('删除胶囊');
+      pushUndo('删除片段');
       removeCap(g, cid);
       p.updatedAt = nowMs();
       persist(); renderMain();
@@ -2960,16 +2959,16 @@ function duplicatePage(p) {
 }
 
 async function deletePage(p) {
-  const ok = await confirmDialog('删除编排',
-    '确定删除「' + esc(p.title || '未命名编排') + '」？<br>里面的 ' + p.groups.length + ' 个区域和所有胶囊会一起删除。',
+  const ok = await confirmDialog('删除拼装',
+    '确定删除「' + esc(p.title || '未命名拼装') + '」？<br>里面的 ' + p.groups.length + ' 个分组和所有片段会一起删除。',
     '删除', true);
   if (!ok) return;
-  pushUndo('删除编排');
+  pushUndo('删除拼装');
   const idx = db.pages.findIndex(x => x.id === p.id);
   db.pages.splice(idx, 1);
   ui.pageId = db.pages.length ? db.pages[Math.min(idx, db.pages.length - 1)].id : null;
   persist(); renderSidebar(); renderMain();
-  toast('已删除编排', { label: '撤销', fn: undoLast });
+  toast('已删除拼装', { label: '撤销', fn: undoLast });
 }
 
 /* ============================================================
@@ -3014,12 +3013,12 @@ function exportAll() {
 }
 
 function exportMarkdown(p) {
-  let md = '# ' + (p.title || '未命名预设') + '\n\n';
+  let md = '# ' + (p.title || '未命名拼装') + '\n\n';
   if (!p.groups.length) {
     md += (p.draft || '') + '\n';
   } else {
     p.groups.forEach(g => {
-      md += '## ' + groupName(g) + (isLinked(g) ? '（胶囊库）' : '') + '\n\n';
+      md += '## ' + groupName(g) + (isLinked(g) ? '（素材库）' : '') + '\n\n';
       capsOf(g).forEach(c => { md += '- [' + (c.on ? 'x' : ' ') + '] ' + c.text.replace(/\n/g, '\n  ') + '\n'; });
       md += '\n';
     });
@@ -3137,7 +3136,7 @@ function normalizeBackup(src) {
     });
     data = { pages: pages, library: [], settings: data.settings || {} };
   }
-  if (!Array.isArray(data.pages)) throw new Error('备份里没有找到预设数据');
+  if (!Array.isArray(data.pages)) throw new Error('备份里没有找到拼装数据');
   const hadPresets = Array.isArray(data.presets);
   if (!hadPresets) data.presets = [];
   if (!Array.isArray(data.library)) data.library = [];
@@ -3244,7 +3243,7 @@ function openBackupImport() {
     cls: 'tall',
     body:
       '<div class="field">' +
-        '<div id="bkDrop" style="border:1px dashed var(--line);border-radius:12px;padding:22px 14px;text-align:center;color:var(--text-2);font-size:12.5px;line-height:1.8;cursor:pointer">' +
+        '<div id="bkDrop" style="border:1px dashed var(--border-strong);border-radius:12px;padding:22px 14px;text-align:center;color:var(--text-2);font-size:12.5px;line-height:1.8;cursor:pointer">' +
           '<div style="font-size:26px;margin-bottom:4px">📂</div>' +
           '点击选择 .json 备份文件，或直接把文件拖到这里' +
         '</div>' +
@@ -3255,7 +3254,7 @@ function openBackupImport() {
         '<label>导入方式</label>' +
         '<label style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;font-size:12.5px;color:var(--text-2);line-height:1.6">' +
           '<input type="radio" name="bkmode" value="merge" checked style="margin-top:3px">' +
-          '<span><b style="color:var(--text)">合并到现有数据</b><br>现在的预设和分类都保留，备份里的内容追加进来（ID 自动避开冲突）</span></label>' +
+          '<span><b style="color:var(--text)">合并到现有数据</b><br>保留当前的模板、拼装和分类，备份里的内容追加进来（自动避开 ID 冲突）</span></label>' +
         '<label style="display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--text-2);line-height:1.6">' +
           '<input type="radio" name="bkmode" value="replace" style="margin-top:3px">' +
           '<span><b style="color:var(--text)">覆盖现有数据</b><br>完全恢复成备份时的样子，覆盖前会自动在浏览器里留一份当前数据</span></label>' +
@@ -3276,12 +3275,12 @@ function openBackupImport() {
           data = parsed;
           const caps = parsed.library.reduce((n, c) => n + (Array.isArray(c.caps) ? c.caps.length : 0), 0);
           const pcount = Array.isArray(parsed.presets) ? parsed.presets.length : 0;
-          const names = parsed.pages.slice(0, 6).map(p => p.title || '未命名编排').join('、');
+          const names = parsed.pages.slice(0, 6).map(p => p.title || '未命名拼装').join('、');
           info.innerHTML =
             '<label>备份内容</label>' +
-            '<div style="font-size:13px;color:var(--text)"><b>' + pcount + '</b> 个预设 · <b>' + parsed.pages.length + '</b> 个编排 · <b>' +
-              parsed.library.length + '</b> 个胶囊库分类 · <b>' + caps + '</b> 个库胶囊</div>' +
-            (names ? '<div class="desc">编排：' + esc(names) + (parsed.pages.length > 6 ? ' …' : '') + '</div>' : '');
+            '<div style="font-size:13px;color:var(--text)"><b>' + pcount + '</b> 个模板 · <b>' + parsed.pages.length + '</b> 个拼装 · <b>' +
+              parsed.library.length + '</b> 个素材分类 · <b>' + caps + '</b> 个素材片段</div>' +
+            (names ? '<div class="desc">拼装：' + esc(names) + (parsed.pages.length > 6 ? ' …' : '') + '</div>' : '');
           info.style.display = '';
           modeBox.style.display = '';
           ok.disabled = false;
@@ -3320,7 +3319,7 @@ function openBackupImport() {
         const mode = checked ? checked.value : 'merge';
         if (mode === 'replace') {
           const yes = await confirmDialog('确认覆盖',
-            '当前数据会被备份里的 ' + data.pages.length + ' 个预设替换。<br>现有数据会先存一份在浏览器里，确认继续吗？',
+            '当前数据会被备份里的 ' + data.pages.length + ' 个拼装替换。<br>现有数据会先存一份在浏览器里，确认继续吗？',
             '覆盖并恢复', true);
           if (!yes) return;
         }
@@ -3381,7 +3380,7 @@ function openReplace(p) {
         '<label class="checkline"><input type="checkbox" id="rWhole">整词匹配（英文）</label>' +
       '</div>' +
       '<div class="field" style="margin-top:14px"><label>预览</label><div id="rPreview"></div></div>' +
-      '<div class="warnbox">只替换这个预设里所有区域的胶囊文字，包括当前熄灭的。</div>',
+      '<div class="warnbox">只替换当前拼装里所有分组的片段文字，包括已关闭的。</div>',
     footer: '<span id="rHint" style="font-size:11px;color:var(--muted)"></span><div class="spacer"></div>' +
       '<button class="btn" id="rCancel">取消</button>' +
       '<button class="btn primary" id="rApply" disabled>全部替换</button>',
@@ -3535,6 +3534,9 @@ function applyZoom(val, skipPersist) {
   document.documentElement.style.setProperty('--page-zoom', String(z / 100));
   const fz = z >= 100 ? (z / 100) : 1;
   document.documentElement.style.setProperty('--float-zoom', String(fz));
+  const bz = z <= 100 ? 1 : (z === 125 ? 1.15 : 1.28);
+  document.documentElement.style.setProperty('--bar-zoom', String(bz));
+  document.documentElement.style.setProperty('--tip-zoom', String(fz));
   const r = $('#zoomRange'), v = $('#zoomVal');
   if (r) r.value = String(z);
   if (v) v.textContent = z + '%';
@@ -3544,6 +3546,86 @@ function applyZoom(val, skipPersist) {
   onEditorScroll();
   syncFloatBar();
   return z;
+}
+
+/* 可缩放悬停提示气泡：接管所有 title，字号随 --tip-zoom 等比放大 */
+function initSmartTooltips() {
+  if (!document || !document.createElement || !document.body || !document.body.appendChild) return;
+  let tipEl = null;
+  let curTarget = null;
+  let showTimer = null;
+
+  const ensureEl = () => {
+    if (!tipEl) {
+      tipEl = document.createElement('div');
+      tipEl.className = 'app-tip';
+      tipEl.setAttribute('role', 'tooltip');
+      document.body.appendChild(tipEl);
+    }
+    return tipEl;
+  };
+  const hide = () => {
+    clearTimeout(showTimer);
+    curTarget = null;
+    if (tipEl) tipEl.classList.remove('show');
+  };
+  const place = (target, el) => {
+    const r = target.getBoundingClientRect();
+    const tr = el.getBoundingClientRect();
+    const vw = window.innerWidth || 1200;
+    const vh = window.innerHeight || 800;
+    let left = r.left + r.width / 2 - tr.width / 2;
+    left = Math.max(8, Math.min(vw - tr.width - 8, left));
+    let top = r.bottom + 8;
+    if (top + tr.height > vh - 8 && r.top - tr.height - 8 > 8) {
+      top = r.top - tr.height - 8;
+    }
+    el.style.left = Math.round(left) + 'px';
+    el.style.top = Math.round(top) + 'px';
+  };
+  const findTipTarget = node => {
+    let el = node;
+    while (el && el !== document.body && el !== document) {
+      if (el.getAttribute) {
+        const t = el.getAttribute('title');
+        if (t && t.trim()) {
+          el.setAttribute('data-tip', t);
+          if (el.removeAttribute) el.removeAttribute('title');
+          return el;
+        }
+        const dt = el.getAttribute('data-tip');
+        if (dt && dt.trim()) return el;
+      }
+      el = el.parentElement || el.parentNode;
+    }
+    return null;
+  };
+
+  document.addEventListener('pointerover', e => {
+    const t = findTipTarget(e.target);
+    if (!t) { hide(); return; }
+    if (t === curTarget) return;
+    hide();
+    curTarget = t;
+    showTimer = setTimeout(() => {
+      if (curTarget !== t) return;
+      const text = t.getAttribute('data-tip');
+      if (!text) return;
+      const el = ensureEl();
+      el.textContent = text;
+      el.classList.add('show');
+      place(t, el);
+    }, 220);
+  }, true);
+  document.addEventListener('pointerout', e => {
+    if (!curTarget) return;
+    const rel = e.relatedTarget;
+    if (rel && curTarget.contains && curTarget.contains(rel)) return;
+    hide();
+  }, true);
+  document.addEventListener('pointerdown', hide, true);
+  document.addEventListener('scroll', hide, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); }, true);
 }
 
 function bindZoom() {
@@ -3595,17 +3677,17 @@ function bindZoom() {
 
 function openHelp() {
   openModal({
-    title: '怎么用',
+    title: '使用说明',
     body:
-      '<div style="font-size:12.5px;line-height:1.95;color:var(--text-2)">' +
-        '<p style="margin:0 0 8px"><b style="color:var(--text)">三个模块。</b>预设存镜像、编排调结构、胶囊库存素材。</p>' +
-        '<p style="margin:0 0 10px"><b style="color:var(--text)">① 预设</b>　来自「编排」生成区域的单次镜像，与编排、胶囊库完全独立。可单独放大改标题、添加标签与备注，或进入「文字编辑模式」自由修改，点预览区即可整段复制。</p>' +
-        '<p style="margin:0 0 10px"><b style="color:var(--text)">② 编排</b>　点气泡切换点亮/熄灭，拖动气泡可调整前后顺序（生成区域顺序同步跟随；链接胶囊库时胶囊库同步更新）。链接胶囊库的区块可点击「唯一」，激活后区块边缘高亮且每次只点亮一个胶囊。调好后在生成区右上角点「保存预设」镜像保存。</p>' +
-        '<p style="margin:0 0 10px"><b style="color:var(--text)">③ 胶囊库</b>　一个分类存一组可复用胶囊，支持拖动排序；在胶囊库改文字或顺序，所有链接它的编排区块会同步变化。</p>' +
+      '<div style="font-size:13px;line-height:1.95;color:var(--text-2)">' +
+        '<p style="margin:0 0 8px"><b style="color:var(--text)">三个模块，一眼分清：</b>模板存成品、拼装做组合、素材库存复用片段。</p>' +
+        '<p style="margin:0 0 10px"><b style="color:var(--text)">① 模板</b>　保存好的成品提示词，与拼装和素材库完全独立。可改大标题、加标签和备注，或点「编辑文字」自由修改，点击预览区即可复制全文。</p>' +
+        '<p style="margin:0 0 10px"><b style="color:var(--text)">② 拼装</b>　点击片段控制启用/停用，拖动调整顺序（结果预览实时同步；引用素材库时也会同步）。引用的分组可开启「单选」，组内每次只启用一个。调好后点「存为模板」保存成品。</p>' +
+        '<p style="margin:0 0 10px"><b style="color:var(--text)">③ 素材库</b>　按分类管理可复用的常用片段，修改文字或顺序后，所有引用该分类的拼装分组会同步更新。</p>' +
         '<hr style="border:none;border-top:1px solid var(--border);margin:12px 0">' +
-        '<div style="font-size:11.5px;color:var(--muted);line-height:1.8">' +
-          '顶栏右侧滑块可拖动调整页面缩放比例（25% - 150%），点击百分比可一键重置为 100%。<br>' +
-          '快捷键：<kbd>⌘F</kbd> 搜索　<kbd>⌘⇧F</kbd> 编排批量替换　<kbd>⌘Z</kbd> 撤销删除　<kbd>Alt+←/→</kbd> 微调胶囊顺序　<kbd>Esc</kbd> 关闭弹窗' +
+        '<div style="font-size:12px;color:var(--muted);line-height:1.8">' +
+          '顶栏滑块可调节界面大小（25% – 150%），顶栏与悬停提示会同步放大；点击百分比一键恢复 100%。<br>' +
+          '快捷键：<kbd>⌘F</kbd> 搜索　<kbd>⌘⇧F</kbd> 批量替换　<kbd>⌘Z</kbd> 撤销删除　<kbd>Alt+←/→</kbd> 微调顺序　<kbd>Esc</kbd> 关闭弹窗' +
         '</div>' +
       '</div>'
   });
@@ -3630,7 +3712,7 @@ function extSendMsg(msg) {
 }
 
 function shortTabLabel(target) {
-  if (!target || !target.title) return '自动匹配';
+  if (!target || !target.title) return '发往当前页';
   const s = String(target.title).replace(/\s+/g, ' ').trim();
   return s.length > 9 ? s.slice(0, 8) + '…' : s;
 }
@@ -3642,17 +3724,18 @@ function updateTargetUI() {
   const label = shortTabLabel(t);
   const fullTip = locked
     ? '已锁定：' + (t.title || '') + (t.label ? '（' + t.label + '）' : '') + ' · 点击切换'
-    : '当前为自动匹配模式（活跃网页输入框）· 点击锁定';
+    : '默认发往当前活跃网页的输入框 · 点击锁定指定网页';
   $$('[data-ext-target]').forEach(el => {
     el.classList.toggle('locked', locked);
-    el.setAttribute('title', fullTip);
+    el.setAttribute('data-tip', fullTip);
+    if (el.removeAttribute) el.removeAttribute('title');
     const nameEl = el.querySelector('.tname');
     if (nameEl) nameEl.textContent = label;
     else el.textContent = (locked ? '● ' : '') + label;
   });
   if (extState.pipWin && !extState.pipWin.closed) {
     const pt = extState.pipWin.document.getElementById('pipTarget');
-    if (pt) pt.textContent = locked ? '● ' + label : '自动匹配';
+    if (pt) pt.textContent = locked ? '● ' + label : '发往当前页';
   }
 }
 
@@ -3699,12 +3782,12 @@ async function openSendTargetPopover() {
   const t = extState.target;
   const lockedHtml = t && t.tabId
     ? '<div class="send-locked-bar">' +
-        '<span style="color:#10b981;font-weight:700">●</span>' +
+        '<span style="color:var(--accent);font-weight:700">●</span>' +
         '<div class="sl-info"><b>已锁定：</b>' + esc(t.title || t.url || '标签页') + (t.label ? ' · ' + esc(t.label) : '') + '</div>' +
         '<button type="button" class="btn sm ghost" id="btnClearTarget">解除锁定</button>' +
       '</div>'
     : '<div class="send-locked-bar" style="background:var(--panel-2);border-color:var(--border)">' +
-        '<div class="sl-info">当前为<b>自动匹配</b>模式：发送给最近活跃的网页标签页</div>' +
+        '<div class="sl-info">当前为<b>发往当前页</b>模式：自动填入最近活跃的网页输入框</div>' +
       '</div>';
 
   const tabsHtml = extState.openTabs.length
@@ -3727,7 +3810,7 @@ async function openSendTargetPopover() {
         '<label class="checkline"><input type="checkbox" id="optSendFocus"' + (cfg.focusTab ? ' checked' : '') + '> 发送后自动切换到目标标签页</label>' +
         '<label class="checkline"><input type="checkbox" id="optSendSubmit"' + (cfg.autoSubmit ? ' checked' : '') + '> 发送后自动触发回车提交</label>' +
       '</div>' +
-      '<div class="send-tip">小技巧：想精准锁定某个输入框，可在网页输入框上<b>右键 → 设为提示词接收框</b>，或按 <kbd>Alt+Shift+S</kbd>。</div>',
+      '<div class="send-tip">小技巧：想固定发给某个输入框，可在网页输入框上<b>右键 → 设为接收输入框</b>，或按 <kbd>Alt+Shift+S</kbd>。</div>',
     onMount: (el, close) => {
       const clr = $('#btnClearTarget', el);
       if (clr) clr.onclick = async () => {
@@ -3735,7 +3818,7 @@ async function openSendTargetPopover() {
         extState.target = null;
         updateTargetUI();
         close();
-        toast('已恢复自动匹配模式');
+        toast('已恢复发往当前页模式');
       };
       $$('[data-lock-tab]', el).forEach(btn => {
         btn.onclick = async () => {
@@ -3800,16 +3883,16 @@ function renderPiP() {
 
   if (tab === 'preset') {
     const pr = curPreset();
-    if (titleEl) titleEl.textContent = (pr && pr.title) ? pr.title : '预设列表';
+    if (titleEl) titleEl.textContent = (pr && pr.title) ? pr.title : '模板列表';
     const listHtml = db.presets.map(item =>
       '<button type="button" class="pip-cap' + (pr && pr.id === item.id ? ' on' : '') + '" data-pip-pr="' + item.id + '">' +
-        esc(item.title || '未命名预设') +
+        esc(item.title || '未命名模板') +
       '</button>'
     ).join('');
     const out = pr ? presetDisplayText(pr) : '';
     mainEl.innerHTML =
-      '<div class="pip-card"><div class="pip-caps">' + (listHtml || '<span style="font-size:12px;color:var(--muted)">暂无预设</span>') + '</div></div>' +
-      '<div class="pip-card"><div class="pip-preview">' + esc(out || '（空预设）') + '</div></div>';
+      '<div class="pip-card"><div class="pip-caps">' + (listHtml || '<span style="font-size:12px;color:var(--muted)">暂无模板</span>') + '</div></div>' +
+      '<div class="pip-card"><div class="pip-preview">' + esc(out || '（空模板）') + '</div></div>';
     mainEl.querySelectorAll('[data-pip-pr]').forEach(b => {
       b.onclick = () => {
         ui.presetId = b.dataset.pipPr;
@@ -3819,9 +3902,9 @@ function renderPiP() {
     });
   } else {
     const p = curPage();
-    if (titleEl) titleEl.textContent = (p && p.title) ? p.title : '当前编排';
+    if (titleEl) titleEl.textContent = (p && p.title) ? p.title : '当前拼装';
     if (!p) {
-      mainEl.innerHTML = '<div class="pip-card"><div class="pip-preview">暂无编排页面</div></div>';
+      mainEl.innerHTML = '<div class="pip-card"><div class="pip-preview">暂无拼装页面</div></div>';
       return;
     }
     const out = buildOutput(p);
@@ -3841,7 +3924,7 @@ function renderPiP() {
       '</div>';
     }).join('');
     mainEl.innerHTML =
-      '<div class="pip-card"><div class="pip-preview">' + esc(out || '还没有点亮的胶囊') + '</div></div>' +
+      '<div class="pip-card"><div class="pip-preview">' + esc(out || '还没有启用的片段') + '</div></div>' +
       groupsHtml;
     mainEl.querySelectorAll('[data-pip-c]').forEach(b => {
       b.onclick = () => {
@@ -3886,21 +3969,21 @@ async function openPiPFloat() {
       link.rel = 'stylesheet';
       link.href = IS_EXT ? chrome.runtime.getURL('app.css') : 'app.css';
       doc.head.appendChild(link);
-      doc.title = '提示词编排 · 置顶浮窗';
+      doc.title = '提示词工坊 · 置顶浮窗';
       doc.body.className = 'pip-body';
       doc.body.innerHTML =
         '<div class="pip-head">' +
-          '<span class="pip-title" id="pipTitle">提示词编排</span>' +
+          '<span class="pip-title" id="pipTitle">提示词工坊</span>' +
           '<div class="pip-tabs">' +
-            '<button type="button" id="pipTabC">编排</button>' +
-            '<button type="button" id="pipTabP">预设</button>' +
+            '<button type="button" id="pipTabC">拼装</button>' +
+            '<button type="button" id="pipTabP">模板</button>' +
           '</div>' +
         '</div>' +
         '<div class="pip-main" id="pipMain"></div>' +
         '<div class="pip-foot">' +
-          '<button type="button" class="btn sm ghost" id="pipTarget" style="flex:0 0 auto;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">自动匹配</button>' +
-          '<button type="button" class="btn sm primary" id="pipCopy">复制</button>' +
-          '<button type="button" class="btn sm send-btn" id="pipSend">发送</button>' +
+          '<button type="button" class="btn sm ghost" id="pipTarget" style="flex:0 0 auto;max-width:108px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">发往当前页</button>' +
+          '<button type="button" class="btn sm tonal" id="pipCopy">复制</button>' +
+          '<button type="button" class="btn sm primary send-btn" id="pipSend">发送</button>' +
         '</div>' +
         '<div class="pip-toast" id="pipToast"></div>';
       extState.pipTab = ui.tab === 'home' ? 'preset' : 'compose';
@@ -4103,17 +4186,17 @@ function bindGlobal() {
   $('#btnImport').onclick = e => {
     showMenu(e.currentTarget, [
       { label: '导入备份文件（.json）', fn: openBackupImport },
-      { label: '从记事本导入编排', fn: openImport }
+      { label: '从文本导入拼装', fn: openImport }
     ]);
   };
   $('#btnExport').onclick = () => {
     showMenu($('#btnExport'), [
       { label: '导出全部数据（.json）', fn: exportAll },
       {
-        label: ui.tab === 'home' ? '导出当前预设（.md）' : '导出当前编排（.md）',
+        label: ui.tab === 'home' ? '导出当前模板（.md）' : '导出当前拼装（.md）',
         fn: () => {
-          if (ui.tab === 'home') { const pr = curPreset(); pr ? exportPresetMarkdown(pr) : toast('先选一个预设'); }
-          else { const p = curPage(); p ? exportMarkdown(p) : toast('先选一个编排'); }
+          if (ui.tab === 'home') { const pr = curPreset(); pr ? exportPresetMarkdown(pr) : toast('先选一个模板'); }
+          else { const p = curPage(); p ? exportMarkdown(p) : toast('先选一个拼装'); }
         }
       }
     ]);
@@ -4223,7 +4306,7 @@ function bindGlobal() {
       openColorPicker(lc, cap.color || cat.color, c => {
         cap.color = c;
         persist(); renderSidebar(); renderMain();
-        toast('胶囊颜色已改');
+        toast('片段颜色已改');
       }, { familyBase: cat.color });
       return;
     }
@@ -4275,9 +4358,9 @@ function bindGlobal() {
     const p = curPage();
     if (!p) return;
     const raw = buildOutput(p);
-    if (!raw.trim()) { toast('生成区域还是空的'); return; }
+    if (!raw.trim()) { toast('结果预览还是空的'); return; }
     const res = applyVars(raw);
-    copyText(res.text, res.replaced ? '已替换变量并复制全部内容' : '已复制生成区域的全部内容');
+    copyText(res.text, res.replaced ? '已替换变量并复制全部内容' : '已复制全部结果');
   };
   if ($('#fbSave')) $('#fbSave').onclick = () => {
     const p = curPage();
@@ -4294,7 +4377,7 @@ function bindGlobal() {
     persist(); renderMain();
     $('#main').scrollTop = st;
     syncFloatBar();
-    toast('点亮了 ' + n + ' 个胶囊');
+    toast('启用了 ' + n + ' 个片段');
   };
   if ($('#fbAllOff')) $('#fbAllOff').onclick = () => {
     const p = curPage();
@@ -4307,7 +4390,7 @@ function bindGlobal() {
     persist(); renderMain();
     $('#main').scrollTop = st;
     syncFloatBar();
-    toast('熄灭了 ' + n + ' 个胶囊');
+    toast('关闭了 ' + n + ' 个片段');
   };
   if ($('#fbTop')) $('#fbTop').onclick = () => {
     const m = $('#main');
@@ -4335,6 +4418,7 @@ async function init() {
   applyZoom(db.settings.zoom, true);
 
   bindGlobal();
+  initSmartTooltips();
   if (IS_EXT) { bindExtSync(); bindPopupBoundsSync(); }
 
   if (db.pages.length) ui.pageId = db.pages[0].id;
@@ -4354,7 +4438,7 @@ async function init() {
   if (ui._justMigratedPresets) {
     const n = ui._justMigratedPresets;
     ui._justMigratedPresets = 0;
-    setTimeout(() => toast('已把原有的 ' + n + ' 条页面内容同步恢复到「预设」'), 400);
+    setTimeout(() => toast('已把原有的 ' + n + ' 条内容同步恢复到「模板」'), 400);
   }
 }
 

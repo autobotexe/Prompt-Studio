@@ -37,12 +37,12 @@ function setupMenus() {
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
       id: 'pc-lock-target',
-      title: '设为提示词接收框',
+      title: '设为接收输入框',
       contexts: ['editable', 'page']
     });
     chrome.contextMenus.create({
       id: 'pc-save-capsule',
-      title: '存进提示词胶囊库',
+      title: '存进提示词素材库',
       contexts: ['selection']
     });
   });

@@ -3,33 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>提示词编排</title>
+<title>提示词工坊</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 
 <div class="topbar">
   <div class="brand">
-    <button class="icon-btn mobile-toggle" id="btnMenu" title="列表">☰</button>
-    <div class="logo">P</div>
-    <div class="brand-text"><strong>提示词编排</strong><span>Prompt Composer</span></div>
+    <button class="icon-btn mobile-toggle" id="btnMenu" title="展开列表">☰</button>
+    <div class="logo" aria-hidden="true">P</div>
+    <div class="brand-text"><strong>提示词工坊</strong><span>Prompt Studio</span></div>
   </div>
-  <nav class="tabs" id="tabs">
-    <button data-tab="home">预设</button>
-    <button data-tab="compose">编排</button>
-    <button data-tab="library">胶囊库</button>
+  <nav class="tabs" id="tabs" aria-label="主导航">
+    <button data-tab="home">模板</button>
+    <button data-tab="compose">拼装</button>
+    <button data-tab="library">素材库</button>
   </nav>
   <div class="topbar-actions">
-    <button class="btn ext-only" id="btnExtFloat" title="切换置顶浮窗 / 独立小窗 / 侧边栏">浮窗 ▾</button>
-    <button class="btn ext-only compact-only" id="btnExtFull" title="在独立标签页中打开完整编辑模式">⤢ 标签页</button>
-    <button class="btn" id="btnImport">导入</button>
-    <button class="btn" id="btnExport">导出</button>
-    <div class="zoom-ctrl" id="zoomCtrl" title="拖动调整页面百分比（点击数值重置为 100%）">
-      <input type="range" id="zoomRange" min="25" max="150" step="25" value="100" aria-label="页面缩放百分比">
-      <button type="button" class="zoom-val" id="zoomVal" title="点击重置为 100%，或左右拖动调档">100%</button>
+    <button class="btn ext-only" id="btnExtFloat" title="打开置顶浮窗、独立小窗或切换模式">浮窗 ▾</button>
+    <button class="btn ext-only compact-only" id="btnExtFull" title="在独立标签页中打开完整界面">⤢ 大屏</button>
+    <button class="btn" id="btnImport" title="导入备份或文本">导入</button>
+    <button class="btn" id="btnExport" title="导出全部数据">导出</button>
+    <div class="zoom-ctrl" id="zoomCtrl" title="拖动调整界面大小（点击百分比恢复 100%）">
+      <input type="range" id="zoomRange" min="25" max="150" step="25" value="100" aria-label="界面缩放百分比">
+      <button type="button" class="zoom-val" id="zoomVal" title="点击恢复 100%，左右拖动调档">100%</button>
     </div>
-    <button class="icon-btn" id="btnTheme" title="切换深色 / 浅色">◐</button>
-    <button class="btn primary" id="btnNew">＋ 新建预设</button>
+    <button class="icon-btn" id="btnTheme" title="切换浅色 / 深色外观">◐</button>
+    <button class="btn primary" id="btnNew">＋ 新建模板</button>
   </div>
 </div>
 
@@ -37,13 +37,13 @@
   <aside class="sidebar" id="sidebar">
     <div class="search-wrap">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6L14 14" stroke-linecap="round"/></svg>
-      <input id="searchInput" placeholder="搜索预设 / 胶囊内容" autocomplete="off">
+      <input id="searchInput" placeholder="搜索模板或片段内容" autocomplete="off">
       <kbd>⌘F</kbd>
     </div>
-    <button class="newpage" id="btnNew2">＋ 新建预设</button>
+    <button class="newpage" id="btnNew2">＋ 新建模板</button>
     <div class="cstyle-panel hidden" id="colorStylePanel"></div>
     <div class="tag-filter-bar hidden" id="tagFilterBar"></div>
-    <div class="list-head"><span id="listCount">0 个预设</span><span style="opacity:.6" id="listHint">点胶囊开关</span></div>
+    <div class="list-head"><span id="listCount">0 个模板</span><span style="opacity:.7" id="listHint">独立成品 · 可直接改字</span></div>
     <div class="prompt-list" id="promptList"></div>
     <div class="sidebar-foot">
       <span>本地保存 · 不上传</span>
@@ -55,17 +55,17 @@
 </div>
 
 <div id="modalRoot"></div>
-<div class="float-bar" id="floatBar" aria-label="快捷功能栏">
+<div class="float-bar" id="floatBar" aria-label="快捷操作栏">
   <div class="fb-meta" id="fbMeta">0/0 段</div>
-  <button type="button" class="fb-target ext-only" id="fbTarget" data-ext-target title="点击选择接收输入框或调整发送选项">自动匹配</button>
-  <button type="button" class="btn sm send-btn ext-only" id="fbSend" title="跨标签页发送到目标输入框">发送</button>
-  <button type="button" class="btn sm primary" id="fbCopy" title="复制生成区域内容">复制</button>
-  <button type="button" class="btn sm" id="fbSave" title="保存当前生成区域的单次镜像到预设">保存预设</button>
+  <button type="button" class="fb-target ext-only" id="fbTarget" data-ext-target title="点击选择接收网页或发送设置">发往当前页</button>
+  <button type="button" class="btn sm primary send-btn ext-only" id="fbSend" title="把结果直接填入目标网页输入框">发送</button>
+  <button type="button" class="btn sm fb-copy-btn" id="fbCopy" title="复制结果预览内容">复制</button>
+  <button type="button" class="btn sm" id="fbSave" title="把当前结果存为独立模板">存为模板</button>
   <div class="fb-row">
-    <button type="button" class="btn sm ghost" id="fbAllOn" title="全部点亮">全开</button>
-    <button type="button" class="btn sm ghost" id="fbAllOff" title="全部熄灭">全关</button>
+    <button type="button" class="btn sm ghost" id="fbAllOn" title="全部开启">全开</button>
+    <button type="button" class="btn sm ghost" id="fbAllOff" title="全部关闭">全关</button>
   </div>
-  <button type="button" class="btn sm ghost fb-top" id="fbTop" title="回到顶部查看生成区域">↑ 顶部</button>
+  <button type="button" class="btn sm ghost fb-top" id="fbTop" title="回到顶部查看结果预览">↑ 顶部</button>
 </div>
 <div class="toasts" id="toasts"></div>
 
