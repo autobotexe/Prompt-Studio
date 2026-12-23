@@ -1,7 +1,8 @@
 'use strict';
 
-const LS_KEY = 'prompt-composer.v1';
-const TARGET_KEY = 'prompt-composer.target';
+importScripts('overlay-config.js');
+
+const { OVERLAY_KEY, LS_KEY, TARGET_KEY, isWebUrl, defaultOverlay, normalizeOverlay } = self.PCOverlayConfig;
 const LAST_TAB_KEY = 'prompt-composer.lastTab';
 const FLOAT_BOUNDS_KEY = 'prompt-composer.floatBounds';
 const PANEL_PATH = 'index.html?mode=compact';
@@ -9,8 +10,17 @@ const PANEL_PATH = 'index.html?mode=compact';
 let floatWindowId = null;
 const activePanelTabs = new Set();
 
-function isWebUrl(url) {
-  return typeof url === 'string' && /^https?:\/\//i.test(url);
+async function ensureOverlayDefaults() {
+  const res = await chrome.storage.local.get(OVERLAY_KEY);
+  const current = res && res[OVERLAY_KEY];
+  if (!current || typeof current !== 'object') {
+    await chrome.storage.local.set({ [OVERLAY_KEY]: defaultOverlay() });
+  } else {
+    const normalized = normalizeOverlay(current);
+    if (JSON.stringify(normalized) !== JSON.stringify(current)) {
+      await chrome.storage.local.set({ [OVERLAY_KEY]: normalized });
+    }
+  }
 }
 
 function clampFloatBounds(b) {
@@ -53,26 +63,13 @@ setupBehavior();
 chrome.runtime.onInstalled.addListener(() => {
   setupBehavior();
   setupMenus();
+  ensureOverlayDefaults();
 });
 
 chrome.runtime.onStartup.addListener(() => {
   setupBehavior();
+  ensureOverlayDefaults();
 });
-
-if (chrome.action && chrome.action.onClicked) {
-  chrome.action.onClicked.addListener(tab => {
-    if (!tab || !tab.id || !chrome.sidePanel) return;
-    const tabId = tab.id;
-    activePanelTabs.add(tabId);
-    // 保持在同一用户手势内同步发起 setOptions 与 open，避免丢失 user gesture 权限
-    try {
-      chrome.sidePanel.setOptions({ tabId, path: PANEL_PATH, enabled: true });
-      chrome.sidePanel.open({ tabId });
-    } catch (_) {
-      openFloatPopup();
-    }
-  });
-}
 
 chrome.tabs.onActivated.addListener(async info => {
   try {
@@ -126,7 +123,7 @@ async function lockTabTarget(tabId, frameId, fromContext) {
         typeof frameId === 'number' ? { frameId } : undefined
       );
     } catch (_) {
-      await chrome.scripting.executeScript({ target: { tabId, allFrames: true }, files: ['content.js'] });
+      await chrome.scripting.executeScript({ target: { tabId, allFrames: true }, files: ['overlay-config.js', 'content.js'] });
       resp = await chrome.tabs.sendMessage(
         tabId,
         { type: 'PC_LOCK_CURRENT', fromContext: !!fromContext },
@@ -234,7 +231,7 @@ chrome.commands.onCommand.addListener(async command => {
   }
 });
 
-async function resolveSendTarget(explicitTabId) {
+async function resolveSendTarget(explicitTabId, preferTab) {
   const store = await chrome.storage.local.get([TARGET_KEY, LAST_TAB_KEY]);
   const locked = store[TARGET_KEY];
   if (explicitTabId) {
@@ -250,6 +247,9 @@ async function resolveSendTarget(explicitTabId) {
       return { tab, selector: locked.selector || '', frameId: locked.frameId || 0 };
     }
     chrome.storage.local.remove(TARGET_KEY);
+  }
+  if (preferTab && isWebUrl(preferTab.url)) {
+    return { tab: preferTab, selector: '', frameId: 0 };
   }
   const [activeTab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
   if (activeTab && isWebUrl(activeTab.url)) {
@@ -317,7 +317,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     }
 
     if (msg.type === 'PC_SEND_PROMPT') {
-      const resolved = await resolveSendTarget(msg.targetTabId);
+      const preferTab = (msg.isEmbed && sender && sender.tab) ? sender.tab : null;
+      const resolved = await resolveSendTarget(msg.targetTabId, preferTab);
       if (!resolved) {
         sendResponse({ ok: false, error: '没有找到可用的网页标签页' });
         return;
@@ -334,14 +335,15 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       try {
         resp = await chrome.tabs.sendMessage(tab.id, payload, frameId ? { frameId } : undefined);
       } catch (_) {
-        await chrome.scripting.executeScript({ target: { tabId: tab.id, allFrames: true }, files: ['content.js'] });
+        await chrome.scripting.executeScript({ target: { tabId: tab.id, allFrames: true }, files: ['overlay-config.js', 'content.js'] });
         resp = await chrome.tabs.sendMessage(tab.id, payload, frameId ? { frameId } : undefined);
       }
       if (!resp || !resp.ok) {
         sendResponse(resp || { ok: false, error: '发送失败' });
         return;
       }
-      if (msg.focusTab) {
+      const sameAsSender = !!(sender && sender.tab && sender.tab.id === tab.id);
+      if (msg.focusTab && !(msg.isEmbed && sameAsSender)) {
         await chrome.tabs.update(tab.id, { active: true });
         if (tab.windowId) await chrome.windows.update(tab.windowId, { focused: true });
       }
@@ -363,6 +365,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       const bounds = clampFloatBounds(msg.bounds);
       await chrome.storage.local.set({ [FLOAT_BOUNDS_KEY]: bounds });
       sendResponse({ ok: true, bounds });
+      return;
+    }
+
+    if (msg.type === 'PC_MARK_SIDEPANEL_TAB') {
+      if (msg.tabId) activePanelTabs.add(msg.tabId);
+      sendResponse({ ok: true });
       return;
     }
 

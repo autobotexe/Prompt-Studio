@@ -10,7 +10,10 @@
 
 <div class="topbar">
   <div class="brand">
-    <button class="icon-btn mobile-toggle" id="btnMenu" title="展开列表">☰</button>
+    <button class="icon-btn mobile-toggle" id="btnMenu" title="展开列表" aria-label="展开或收起左侧栏">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M6 2.5v11"/></svg>
+      <span class="menu-btn-label" id="btnMenuLabel">侧栏</span>
+    </button>
     <div class="logo" aria-hidden="true">P</div>
     <div class="brand-text"><strong>提示词工坊</strong><span>Prompt Studio</span></div>
   </div>
@@ -20,15 +23,18 @@
     <button data-tab="library">素材库</button>
   </nav>
   <div class="topbar-actions">
-    <button class="btn ext-only" id="btnExtFloat" title="打开置顶浮窗、独立小窗或切换模式">浮窗 ▾</button>
+    <button class="btn ext-only" id="btnExtFloat" title="切换窗口显示形态">浮窗 ▾</button>
     <button class="btn ext-only compact-only" id="btnExtFull" title="在独立标签页中打开完整界面">⤢ 大屏</button>
     <button class="btn" id="btnImport" title="导入备份或文本">导入</button>
     <button class="btn" id="btnExport" title="导出全部数据">导出</button>
-    <div class="zoom-ctrl" id="zoomCtrl" title="拖动调整界面大小（点击百分比恢复 100%）">
-      <input type="range" id="zoomRange" min="25" max="150" step="25" value="100" aria-label="界面缩放百分比">
+    <div class="zoom-ctrl" id="zoomCtrl" title="拖动调整界面大小（75%–200%，点击百分比恢复 100%）">
+      <input type="range" id="zoomRange" min="75" max="200" step="25" value="100" aria-label="界面缩放百分比">
       <button type="button" class="zoom-val" id="zoomVal" title="点击恢复 100%，左右拖动调档">100%</button>
     </div>
     <button class="icon-btn" id="btnTheme" title="切换浅色 / 深色外观">◐</button>
+    <button class="icon-btn settings-btn" id="btnSettings" title="设置（发送选项、导入导出与说明）" aria-label="设置">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M13.2 9.4a1.1 1.1 0 0 0 .22 1.21l.04.04a1.33 1.33 0 1 1-1.88 1.88l-.04-.04a1.1 1.1 0 0 0-1.21-.22 1.1 1.1 0 0 0-.67 1.01v.12a1.33 1.33 0 1 1-2.66 0v-.06a1.1 1.1 0 0 0-.72-1.01 1.1 1.1 0 0 0-1.21.22l-.04.04a1.33 1.33 0 1 1-1.88-1.88l.04-.04a1.1 1.1 0 0 0 .22-1.21 1.1 1.1 0 0 0-1.01-.67h-.12a1.33 1.33 0 1 1 0-2.66h.06a1.1 1.1 0 0 0 1.01-.72 1.1 1.1 0 0 0-.22-1.21l-.04-.04a1.33 1.33 0 1 1 1.88-1.88l.04.04a1.1 1.1 0 0 0 1.21.22h.05a1.1 1.1 0 0 0 .67-1.01v-.12a1.33 1.33 0 1 1 2.66 0v.06a1.1 1.1 0 0 0 .67 1.01 1.1 1.1 0 0 0 1.21-.22l.04-.04a1.33 1.33 0 1 1 1.88 1.88l-.04.04a1.1 1.1 0 0 0-.22 1.21v.05a1.1 1.1 0 0 0 1.01.67h.12a1.33 1.33 0 1 1 0 2.66h-.06a1.1 1.1 0 0 0-1.01.67z"/></svg>
+    </button>
     <button class="btn primary" id="btnNew">＋ 新建模板</button>
   </div>
 </div>

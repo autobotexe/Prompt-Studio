@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>提示词工坊 · 设置</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="pop-wrap">
+    <header class="pop-head">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">P</div>
+        <div class="brand-text">
+          <strong>提示词工坊</strong>
+          <span>内嵌悬浮窗设置</span>
+        </div>
+      </div>
+      <span class="status-pill" id="statusPill">加载中…</span>
+    </header>
+
+    <section class="card">
+      <div class="card-label">显示范围</div>
+      <div class="seg" id="scopeSeg" role="tablist" aria-label="显示范围">
+        <button type="button" data-scope="global">全局显示</button>
+        <button type="button" data-scope="whitelist">白名单</button>
+        <button type="button" data-scope="off">暂不显示</button>
+      </div>
+      <div class="site-row" id="siteRow">
+        <div class="site-info">
+          <div class="site-host" id="siteHost">—</div>
+          <div class="site-desc" id="siteDesc"></div>
+        </div>
+        <button type="button" class="btn sm hidden" id="btnToggleSite"></button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="wlCard">
+      <div class="card-label-row">
+        <span class="card-label">白名单网址</span>
+        <span class="muted-count" id="wlCount">0 条</span>
+      </div>
+      <form class="wl-form" id="wlForm">
+        <input type="text" id="wlInput" placeholder="输入域名或网址，如 chatgpt.com" autocomplete="off" spellcheck="false">
+        <button type="submit" class="btn sm primary">添加</button>
+      </form>
+      <div class="wl-err hidden" id="wlErr"></div>
+      <div class="wl-list" id="wlList"></div>
+      <p class="hint">支持域名（<code>chatgpt.com</code>）、子域名通配（<code>*.openai.com</code>）或路径前缀（<code>example.com/chat*</code>），修改后立即生效。</p>
+    </section>
+
+    <section class="card" id="modeCard">
+      <div class="card-label-row">
+        <span class="card-label">当前形态</span>
+        <button type="button" class="link-btn" id="btnResetBounds" title="将悬浮球与展开窗口恢复到默认位置和大小">重置位置与大小</button>
+      </div>
+      <div class="seg" id="modeSeg" role="tablist" aria-label="悬浮窗形态">
+        <button type="button" data-mode="bubble">悬浮球</button>
+        <button type="button" data-mode="edge">贴边隐藏</button>
+        <button type="button" data-mode="panel">展开面板</button>
+      </div>
+      <p class="hint">所有标签页自动同步位置与大小；贴边后点击边缘竖条直接展开窗口；拉宽至 <code>820px</code> 以上自动切双栏。</p>
+    </section>
+
+    <footer class="foot-actions">
+      <button type="button" class="btn sm" id="btnFloatPopup" title="独立弹出窗口，支持快捷键 Alt+Shift+P">独立小窗</button>
+      <button type="button" class="btn sm" id="btnSidePanel" title="在当前标签页使用浏览器原生右侧边栏">原生侧边栏</button>
+      <button type="button" class="btn sm" id="btnFullTab" title="在独立标签页中打开完整界面">大屏编辑</button>
+    </footer>
+
+    <div class="pop-toast" id="popToast"></div>
+  </div>
+
+  <script src="overlay-config.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

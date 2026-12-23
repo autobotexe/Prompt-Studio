@@ -764,12 +764,40 @@ kbd{font-family:var(--sans);font-size:10px;color:var(--muted);border:1px solid v
 .center-note{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 
 /* ---------- menu ---------- */
-.menu{position:fixed;z-index:200;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-md);padding:4px;min-width:158px;animation:pop .12s ease}
-.menu button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:7px 10px;border-radius:7px;font-size:12.5px;color:var(--text-2)}
+.menu{position:fixed;z-index:200;background:var(--panel);border:1px solid var(--border);border-radius:11px;box-shadow:var(--shadow-md);padding:5px;min-width:168px;animation:pop .12s ease}
+.menu.is-rich{min-width:248px;max-width:calc(100vw - 16px);padding:6px}
+.menu button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:7px 10px;border-radius:8px;font-size:12.5px;color:var(--text-2)}
 .menu button:hover{background:var(--panel-3);color:var(--text)}
 .menu button.danger{color:var(--danger)}
 .menu button.danger:hover{background:color-mix(in srgb,var(--danger) 10%,transparent)}
-.menu hr{border:none;border-top:1px solid var(--border);margin:4px 2px}
+.menu button.is-rich-item{padding:7px 9px;gap:10px;align-items:center}
+.menu-ico{
+  width:28px;height:28px;border-radius:8px;flex:none;
+  display:grid;place-items:center;
+  background:var(--panel-3);color:var(--accent-ink);
+  transition:background .13s,color .13s;
+}
+.menu-ico svg{width:16px;height:16px;display:block}
+.menu button.is-rich-item:hover .menu-ico{background:var(--accent-soft);color:var(--accent-ink)}
+.menu-text{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.menu-title-row{display:flex;align-items:center;gap:6px;min-width:0}
+.menu-title{font-size:12.5px;font-weight:600;color:var(--text);line-height:1.25}
+.menu-desc{font-size:11px;color:var(--muted);line-height:1.3}
+.menu-badge{
+  font-size:10px;font-weight:560;padding:1px 5px;border-radius:5px;
+  background:var(--accent-soft);color:var(--accent-ink);white-space:nowrap;flex:none;
+}
+.menu-kbd{
+  font-family:var(--mono);font-size:10px;color:var(--muted);
+  border:1px solid var(--border-strong);background:var(--panel-2);
+  padding:1px 4px;border-radius:4px;white-space:nowrap;flex:none;
+}
+.menu-group-label{
+  font-size:10.5px;font-weight:600;color:var(--muted);
+  padding:4px 9px 3px;letter-spacing:.02em;
+}
+.menu hr{border:none;border-top:1px solid var(--border);margin:4px 3px}
+.settings-btn svg{width:16px;height:16px;display:block}
 
 /* 取色板 */
 .colorpick{padding:10px;min-width:0}
@@ -828,7 +856,23 @@ kbd{font-family:var(--sans);font-size:10px;color:var(--muted);border:1px solid v
 @keyframes toastIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes toastOut{to{opacity:0;transform:translateY(8px)}}
 
-.mobile-toggle{display:none}
+.mobile-toggle{display:none;gap:4px;padding:0;width:33px}
+.mobile-toggle svg{width:16px;height:16px;display:block;flex:none}
+.menu-btn-label{display:none;font-size:12px;font-weight:560;white-space:nowrap}
+.mobile-toggle.is-open{color:var(--text);background:var(--panel-3)}
+@media (min-width:821px){
+  body:not(.is-compact) .mobile-toggle{display:inline-flex;align-items:center;justify-content:center}
+  body:not(.is-compact).sidebar-collapsed .app{grid-template-columns:minmax(0,1fr)}
+  body:not(.is-compact).sidebar-collapsed .sidebar{display:none}
+  html.is-embed body:not(.is-compact) .mobile-toggle{width:auto;padding:0 9px;border-color:var(--border-strong);background:var(--panel)}
+  html.is-embed body:not(.is-compact) .mobile-toggle:hover{background:var(--panel-3)}
+  html.is-embed body:not(.is-compact) .menu-btn-label{display:inline}
+}
+@media (min-width:1020px){
+  body:not(.is-compact) .mobile-toggle{width:auto;padding:0 9px;border-color:var(--border-strong);background:var(--panel)}
+  body:not(.is-compact) .mobile-toggle:hover{background:var(--panel-3)}
+  body:not(.is-compact) .menu-btn-label{display:inline}
+}
 .hidden{display:none!important}
 
 @media (max-width:1040px){
@@ -956,6 +1000,7 @@ body.is-compact .brand-text{display:none}
 body.is-compact .logo{width:26px;height:26px;font-size:13px;border-radius:8px}
 body.is-compact .tabs button{padding:0 9px;font-size:12.5px}
 body.is-compact .topbar-actions{gap:4px}
+body.is-compact #btnImport,
 body.is-compact #btnExport,
 body.is-compact #btnNew,
 body.is-compact .zoom-ctrl input[type="range"]{display:none}
@@ -969,7 +1014,7 @@ body.is-compact .sidebar{
   transform:translateX(-102%);transition:transform .22s ease;box-shadow:var(--shadow-md);
 }
 body.is-compact .sidebar.open{transform:none}
-body.is-compact .mobile-toggle{display:grid}
+body.is-compact .mobile-toggle{display:grid;place-items:center}
 body.is-compact #btnLayoutToggle{display:none}
 body.is-compact .compose-body.is-split{display:flex;flex-direction:column}
 body.is-compact .compose-body.is-split .groups,
@@ -995,6 +1040,13 @@ body.is-compact #fbCopy{height:32px;font-size:12.5px}
 body.is-compact #fbSave,
 body.is-compact .fb-row{display:none}
 body.is-compact .fb-top{height:32px;font-size:12px}
+@media (max-width:390px){
+  body.is-compact .topbar{padding:0 5px;gap:4px}
+  body.is-compact .logo{display:none}
+  body.is-compact .tabs button{padding:0 6px;font-size:11.5px}
+  body.is-compact .zoom-val{min-width:34px;font-size:11px;padding:0 4px}
+  body.is-compact #btnExtFloat{padding:0 5px;font-size:11px}
+}
 
 /* ---------- 画中画置顶浮窗（Document Picture-in-Picture） ---------- */
 .pip-body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);height:100vh;display:flex;flex-direction:column;overflow:hidden}
@@ -1059,4 +1111,17 @@ body.is-compact .fb-top{height:32px;font-size:12px}
 }
 @media (max-width:560px){
   .topbar{zoom:1}
+}
+
+/* ---------- 网页内嵌悬浮窗（?embed=1）轻量适配 ---------- */
+html.is-embed #btnExtFull,
+html.is-embed #btnImport,
+html.is-embed #btnExport{display:none!important}
+@media (max-width:960px){
+  html.is-embed .brand-text{display:none}
+  html.is-embed .topbar{padding:0 10px;gap:8px;height:52px}
+  html.is-embed .zoom-ctrl input[type="range"]{display:none}
+  html.is-embed .zoom-ctrl{padding:0 4px;height:29px}
+  html.is-embed .topbar-actions .btn{padding:0 9px;height:29px;font-size:12px}
+  html.is-embed .tabs button{padding:0 11px;font-size:12.5px}
 }

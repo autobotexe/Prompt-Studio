@@ -297,11 +297,38 @@ const TARGET_KEY = 'prompt-composer.target';
 const FLOAT_BOUNDS_KEY = 'prompt-composer.floatBounds';
 const OLD_KEY = 'prompt-vault.v1';
 const BACKUP_KEY = 'prompt-composer.v1.before-restore';
-const ZOOM_STEPS = [25, 50, 75, 100, 125, 150];
+const ZOOM_STEPS = [75, 100, 125, 150, 175, 200];
 const IS_EXT = typeof chrome !== 'undefined' && !!(chrome.runtime && chrome.runtime.id && chrome.storage && chrome.storage.local);
 const _urlParams = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams('');
 const IS_COMPACT = _urlParams.get('mode') === 'compact';
 const IS_POPUP = _urlParams.get('popup') === '1';
+const IS_EMBED = _urlParams.get('embed') === '1';
+const EMBED_COMPACT_BP = 820;
+
+function isNarrowLayout() {
+  return document.body.classList.contains('is-compact') || window.innerWidth <= 820;
+}
+
+function syncMenuBtnUI() {
+  const btn = $('#btnMenu');
+  if (!btn) return;
+  const narrow = isNarrowLayout();
+  const collapsed = !narrow && document.body.classList.contains('sidebar-collapsed');
+  const tip = narrow ? '展开列表' : (collapsed ? '展开左侧栏' : '收起左侧栏');
+  const label = $('#btnMenuLabel');
+  if (label) label.textContent = collapsed ? '展开侧栏' : '收起侧栏';
+  btn.classList.toggle('is-open', !narrow && !collapsed);
+  btn.setAttribute('data-tip', tip);
+  btn.removeAttribute('title');
+  btn.setAttribute('aria-label', tip);
+  btn.setAttribute('aria-expanded', String(narrow ? $('#sidebar').classList.contains('open') : !collapsed));
+}
+
+function syncResponsiveCompact() {
+  if (!IS_EMBED) return;
+  document.body.classList.toggle('is-compact', window.innerWidth < EMBED_COMPACT_BP);
+  syncMenuBtnUI();
+}
 
 function snapZoom(v) {
   const n = Number(v);
@@ -314,7 +341,7 @@ function snapZoom(v) {
   return best;
 }
 
-let db = { pages: [], presets: [], library: [], settings: { theme: 'light', zoom: 100, composeLayout: 'stack', lastExportAt: 0, colorStyle: 'vibrant', send: { mode: 'replace', focusTab: !IS_COMPACT, autoSubmit: false } } };
+let db = { pages: [], presets: [], library: [], settings: { theme: 'light', zoom: 100, composeLayout: 'stack', sidebarCollapsed: false, lastExportAt: 0, colorStyle: 'vibrant', send: { mode: 'replace', focusTab: !IS_COMPACT && !IS_EMBED, autoSubmit: false } } };
 let ui = { pageId: null, presetId: null, catId: null, query: '', tagFilter: '', tab: 'home', presetEdit: false, tagAdding: false, varValues: {} };
 let extState = { target: null, openTabs: [], pipWin: null, pipTab: 'compose' };
 let isApplyingRemote = false;
@@ -547,12 +574,13 @@ function normalize() {
   if (!db.settings) db.settings = { theme: 'light', zoom: 100, composeLayout: 'stack', lastExportAt: 0 };
   db.settings.zoom = snapZoom(db.settings.zoom);
   db.settings.composeLayout = db.settings.composeLayout === 'split' ? 'split' : 'stack';
+  db.settings.sidebarCollapsed = db.settings.sidebarCollapsed === true;
   db.settings.lastExportAt = Number(db.settings.lastExportAt) || 0;
   db.settings.colorStyle = COLOR_STYLES[db.settings.colorStyle] ? db.settings.colorStyle : 'vibrant';
   const snd = (db.settings.send && typeof db.settings.send === 'object') ? db.settings.send : {};
   db.settings.send = {
     mode: snd.mode === 'append' ? 'append' : 'replace',
-    focusTab: typeof snd.focusTab === 'boolean' ? snd.focusTab : !IS_COMPACT,
+    focusTab: typeof snd.focusTab === 'boolean' ? snd.focusTab : (!IS_COMPACT && !IS_EMBED),
     autoSubmit: snd.autoSubmit === true
   };
   if (!Array.isArray(db.library)) db.library = [];
@@ -927,12 +955,34 @@ function closeMenu() { if (activeMenu) { activeMenu.remove(); activeMenu = null;
 function showMenu(anchor, items) {
   closeMenu();
   const m = document.createElement('div');
-  m.className = 'menu';
+  const hasRich = items.some(it => it && (it.icon || it.desc || it.group));
+  m.className = 'menu' + (hasRich ? ' is-rich' : '');
   items.forEach(it => {
     if (it.sep) { m.appendChild(document.createElement('hr')); return; }
+    if (it.group) {
+      const g = document.createElement('div');
+      g.className = 'menu-group-label';
+      g.textContent = it.group;
+      m.appendChild(g);
+      return;
+    }
     const b = document.createElement('button');
-    b.textContent = it.label;
+    b.type = 'button';
     if (it.danger) b.className = 'danger';
+    if (it.icon || it.desc) {
+      b.classList.add('is-rich-item');
+      let html = '';
+      if (it.icon) html += '<span class="menu-ico" aria-hidden="true">' + it.icon + '</span>';
+      html += '<span class="menu-text"><span class="menu-title-row"><span class="menu-title">' + esc(it.label) + '</span>';
+      if (it.badge) html += '<span class="menu-badge">' + esc(it.badge) + '</span>';
+      html += '</span>';
+      if (it.desc) html += '<span class="menu-desc">' + esc(it.desc) + '</span>';
+      html += '</span>';
+      if (it.kbd) html += '<span class="menu-kbd">' + esc(it.kbd) + '</span>';
+      b.innerHTML = html;
+    } else {
+      b.textContent = it.label;
+    }
     b.onclick = () => { closeMenu(); it.fn(); };
     m.appendChild(b);
   });
@@ -3535,9 +3585,10 @@ function setColorStyle(styleId) {
 function applyZoom(val, skipPersist) {
   const z = snapZoom(val);
   document.documentElement.style.setProperty('--page-zoom', String(z / 100));
-  const fz = z >= 100 ? (z / 100) : 1;
+  const fz = z >= 100 ? Math.min(1.65, z / 100) : 1;
   document.documentElement.style.setProperty('--float-zoom', String(fz));
-  const bz = z <= 100 ? 1 : (z === 125 ? 1.15 : 1.28);
+  const bzMap = { 75: 1, 100: 1, 125: 1.12, 150: 1.22, 175: 1.30, 200: 1.36 };
+  const bz = bzMap[z] || 1;
   document.documentElement.style.setProperty('--bar-zoom', String(bz));
   document.documentElement.style.setProperty('--tip-zoom', String(fz));
   const r = $('#zoomRange'), v = $('#zoomVal');
@@ -3640,7 +3691,7 @@ function bindZoom() {
   range.addEventListener('input', () => applyZoom(Number(range.value)));
   range.addEventListener('change', () => applyZoom(Number(range.value)));
 
-  let dragging = false, startX = 0, startIdx = 3, moved = false;
+  let dragging = false, startX = 0, startIdx = 1, moved = false;
   valBtn.addEventListener('mousedown', e => {
     if (e.button !== 0) return;
     dragging = true;
@@ -3689,7 +3740,7 @@ function openHelp() {
         '<p style="margin:0 0 10px"><b style="color:var(--text)">③ 素材库</b>　按分类管理可复用的常用片段，修改文字或顺序后，所有引用该分类的拼装分组会同步更新。</p>' +
         '<hr style="border:none;border-top:1px solid var(--border);margin:12px 0">' +
         '<div style="font-size:12px;color:var(--muted);line-height:1.8">' +
-          '顶栏滑块可调节界面大小（25% – 150%），顶栏与悬停提示会同步放大；点击百分比一键恢复 100%。<br>' +
+          '顶栏滑块可调节界面大小（75% – 200%），顶栏与悬停提示会同步放大；点击百分比一键恢复 100%。<br>' +
           '快捷键：<kbd>⌘F</kbd> 搜索　<kbd>⌘⇧F</kbd> 批量替换　<kbd>⌘Z</kbd> 撤销删除　<kbd>Alt+←/→</kbd> 微调顺序　<kbd>Esc</kbd> 关闭弹窗' +
         '</div>' +
       '</div>'
@@ -3757,13 +3808,14 @@ async function sendPromptText(rawText) {
   const raw = String(rawText || '');
   if (!raw.trim()) { toast('内容还是空的，没法发送'); return false; }
   const res = applyVars(raw);
-  const cfg = db.settings.send || { mode: 'replace', focusTab: !IS_COMPACT, autoSubmit: false };
+  const cfg = db.settings.send || { mode: 'replace', focusTab: !IS_COMPACT && !IS_EMBED, autoSubmit: false };
   const resp = await extSendMsg({
     type: 'PC_SEND_PROMPT',
     text: res.text,
     mode: cfg.mode,
     focusTab: cfg.focusTab,
-    autoSubmit: cfg.autoSubmit
+    autoSubmit: cfg.autoSubmit,
+    isEmbed: IS_EMBED
   });
   if (!resp || !resp.ok) {
     toast((resp && resp.error) || '发送失败，请先点击目标网页的输入框');
@@ -4035,22 +4087,86 @@ async function openPiPFloat() {
 
 function openExtFloatMenu(anchor) {
   const items = [
-    { label: '置顶浮窗（画中画，记住尺寸）', fn: () => openPiPFloat() },
-    { label: '独立悬浮小窗（记住尺寸 · Alt+Shift+P）', fn: async () => {
-      const r = await extSendMsg({ type: 'PC_OPEN_FLOAT_POPUP' });
-      if (!r || !r.ok) toast((r && r.error) || '打开小窗失败');
-    } },
-    { label: '当前标签页右侧边栏', fn: async () => {
-      const r = await extSendMsg({ type: 'PC_OPEN_SIDEPANEL' });
-      if (!r || !r.ok) toast((r && r.error) || '请直接点击浏览器工具栏扩展图标');
-    } },
-    { label: '独立标签页（完整编辑）', fn: async () => {
-      await extSendMsg({ type: 'PC_OPEN_FULL_TAB' });
-    } },
-    { sep: true },
-    { label: '导入备份数据（.json）', fn: () => openImport() },
-    { label: '发送目标 / 发送选项…', fn: () => openSendTargetPopover() }
+    { group: '切换窗口形态' },
+    {
+      label: '置顶画中画',
+      badge: '置顶',
+      desc: '始终悬浮在网页最上方 · 记住尺寸',
+      icon: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="14" height="11" rx="2" opacity=".45"/><rect x="8.5" y="7.5" width="7.5" height="6.5" rx="1.6" fill="currentColor" fill-opacity=".16"/></svg>',
+      fn: () => openPiPFloat()
+    },
+    {
+      label: '独立小窗口',
+      kbd: 'Alt+Shift+P',
+      desc: '弹出独立浏览器窗口 · 记住位置与大小',
+      icon: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="13" height="12" rx="2.2"/><path d="M2.5 6.5h13"/><circle cx="5.2" cy="4.75" r=".6" fill="currentColor" stroke="none"/><circle cx="7.4" cy="4.75" r=".6" fill="currentColor" stroke="none"/></svg>',
+      fn: async () => {
+        const r = await extSendMsg({ type: 'PC_OPEN_FLOAT_POPUP' });
+        if (!r || !r.ok) toast((r && r.error) || '打开小窗失败');
+      }
+    },
+    {
+      label: '原生右侧栏',
+      desc: '停靠浏览器最右侧 · 不遮挡网页正文',
+      icon: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="13" height="12" rx="2.2"/><path d="M11 3v12"/><rect x="11" y="3" width="4.5" height="12" rx="1" fill="currentColor" fill-opacity=".16" stroke="none"/></svg>',
+      fn: async () => {
+        const r = await extSendMsg({ type: 'PC_OPEN_SIDEPANEL' });
+        if (!r || !r.ok) toast((r && r.error) || '请从工具栏扩展弹窗中打开原生侧边栏');
+      }
+    },
+    {
+      label: '大屏标签页',
+      desc: '在新标签页里打开完整宽屏工作台',
+      icon: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 3H15v4.5M15 3l-6 6M7.5 3.5H4.3A1.8 1.8 0 0 0 2.5 5.3v8.4a1.8 1.8 0 0 0 1.8 1.8h8.4a1.8 1.8 0 0 0 1.8-1.8V10.5"/></svg>',
+      fn: async () => {
+        await extSendMsg({ type: 'PC_OPEN_FULL_TAB' });
+      }
+    }
   ];
+  showMenu(anchor, items);
+}
+
+function openSettingsMenu(anchor) {
+  const items = [];
+  if (IS_EXT) {
+    items.push({ group: '发送' });
+    items.push({
+      label: '发送目标与选项',
+      desc: '选择接收网页、覆盖/追加、自动提交',
+      icon: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 2.5L8.2 9.8M15.5 2.5l-4.6 13-2.7-5.7-5.7-2.7 13-4.6z"/></svg>',
+      fn: () => openSendTargetPopover()
+    });
+    items.push({ sep: true });
+  }
+  items.push({ group: '数据备份' });
+  items.push({
+    label: '导入备份或文本',
+    desc: '支持 .json 完整备份或纯文本导入',
+    icon: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v8.2M5.8 8.2L9 11.4l3.2-3.2M3 13.5v.8a1.2 1.2 0 0 0 1.2 1.2h9.6a1.2 1.2 0 0 0 1.2-1.2v-.8"/></svg>',
+    fn: () => openImport()
+  });
+  items.push({
+    label: '导出全部数据',
+    desc: '保存为本地 .json 完整备份文件',
+    icon: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11.4V3M5.8 6.2L9 3l3.2 3.2M3 13.5v.8a1.2 1.2 0 0 0 1.2 1.2h9.6a1.2 1.2 0 0 0 1.2-1.2v-.8"/></svg>',
+    fn: () => exportAll()
+  });
+  items.push({
+    label: ui.tab === 'home' ? '导出当前模板（.md）' : '导出当前拼装（.md）',
+    desc: '以 Markdown 格式导出当前条目',
+    icon: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5h5.8L14 5.7v9.8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1z"/><path d="M10.5 2.5V6H14M6.8 10h4.4M6.8 12.8h3"/></svg>',
+    fn: () => {
+      if (ui.tab === 'home') { const pr = curPreset(); pr ? exportPresetMarkdown(pr) : toast('先选一个模板'); }
+      else { const p = curPage(); p ? exportMarkdown(p) : toast('先选一个拼装'); }
+    }
+  });
+  items.push({ sep: true });
+  items.push({
+    label: '使用说明与快捷键',
+    desc: '查看三个模块用法及快捷键说明',
+    icon: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="6.5"/><path d="M7.1 7.1a2 2 0 1 1 2.8 1.8c-.55.28-.9.7-.9 1.35"/><circle cx="9" cy="12.7" r=".6" fill="currentColor" stroke="none"/></svg>',
+    fn: () => openHelp()
+  });
   showMenu(anchor, items);
 }
 
@@ -4096,6 +4212,8 @@ function bindExtSync() {
         document.documentElement.setAttribute('data-theme', db.settings.theme || 'light');
         applyColorStyleAttr(db.settings.colorStyle);
         applyZoom(db.settings.zoom, true);
+        document.body.classList.toggle('sidebar-collapsed', !!db.settings.sidebarCollapsed);
+        syncMenuBtnUI();
         renderSidebar();
         const ae = document.activeElement;
         const inText = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable);
@@ -4209,7 +4327,20 @@ function bindGlobal() {
   };
   bindZoom();
   $('#btnHelp').onclick = e => { e.preventDefault(); openHelp(); };
-  $('#btnMenu').onclick = () => $('#sidebar').classList.toggle('open');
+  $('#btnMenu').onclick = () => {
+    if (isNarrowLayout()) {
+      $('#sidebar').classList.toggle('open');
+      syncMenuBtnUI();
+      return;
+    }
+    const next = !document.body.classList.contains('sidebar-collapsed');
+    document.body.classList.toggle('sidebar-collapsed', next);
+    db.settings.sidebarCollapsed = next;
+    persist();
+    syncMenuBtnUI();
+    autosizeOutput();
+    syncFloatBar();
+  };
 
   $$('#tabs button').forEach(b => { b.onclick = () => switchTab(b.dataset.tab); });
 
@@ -4351,6 +4482,7 @@ function bindGlobal() {
 
   $('#main').addEventListener('scroll', syncFloatBar);
   if ($('#btnExtFloat')) $('#btnExtFloat').onclick = e => openExtFloatMenu(e.currentTarget);
+  if ($('#btnSettings')) $('#btnSettings').onclick = e => openSettingsMenu(e.currentTarget);
   if ($('#btnExtFull')) $('#btnExtFull').onclick = () => extSendMsg({ type: 'PC_OPEN_FULL_TAB' });
   if ($('#fbTarget')) $('#fbTarget').onclick = openSendTargetPopover;
   if ($('#fbSend')) $('#fbSend').onclick = () => {
@@ -4403,6 +4535,8 @@ function bindGlobal() {
 
   window.addEventListener('beforeunload', persistNow);
   window.addEventListener('resize', () => {
+    syncResponsiveCompact();
+    syncMenuBtnUI();
     autosizeOutput();
     onEditorScroll();
     syncFloatBar();
@@ -4411,7 +4545,12 @@ function bindGlobal() {
 
 async function init() {
   if (IS_EXT) document.documentElement.classList.add('is-ext');
-  if (IS_COMPACT) document.body.classList.add('is-compact');
+  if (IS_EMBED) {
+    document.documentElement.classList.add('is-embed');
+    syncResponsiveCompact();
+  } else if (IS_COMPACT) {
+    document.body.classList.add('is-compact');
+  }
 
   await loadAsync();
   const theme = db.settings.theme || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -4419,6 +4558,8 @@ async function init() {
   db.settings.theme = theme;
   applyColorStyleAttr(db.settings.colorStyle);
   applyZoom(db.settings.zoom, true);
+  document.body.classList.toggle('sidebar-collapsed', !!db.settings.sidebarCollapsed);
+  syncMenuBtnUI();
 
   bindGlobal();
   initSmartTooltips();

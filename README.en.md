@@ -29,7 +29,7 @@ I put this repo on GitHub to keep a clean change history, maintain it long-term,
 
 ### 2. Chrome / Edge Browser Extension (Recommended)
 
-Includes **per-tab Side Panel, Document Picture-in-Picture always-on-top window, standalone popup window, full-tab editor**, and **one-click cross-tab Send** into target webpage input boxes.
+Includes an **embedded resizable floating panel (synced position & size across tabs, auto dual-column when widened), Document Picture-in-Picture always-on-top window, standalone popup window, native side panel, full-tab editor**, and **one-click cross-tab Send** into target webpage input boxes.
 
 #### Install (Load Unpacked)
 
@@ -42,18 +42,24 @@ Includes **per-tab Side Panel, Document Picture-in-Picture always-on-top window,
 
 #### Modes & Cross-Tab Send
 
-- **Per-tab Side Panel (default)**: Click the `P` toolbar icon to open the compact side panel **only on the active tab** (switching to other tabs automatically hides it).
-- **Full-Tab Mode**: Click **`⤢ 大屏`** in the compact topbar (or via the **Float ▾** menu) to open the full editor in a separate tab. All modes share `chrome.storage.local` with real-time sync.
-- **Floating Windows (remembers size)**: Open the **Float ▾** menu:
-  - **Document Picture-in-Picture** (Chrome / Edge 116+): stays on top of web pages for toggling blocks, switching templates, copying, and sending — **automatically remembers your last window width & height**. Falls back to the standalone popup if PiP isn't supported.
-  - **Standalone Popup Window** (`Alt + Shift + P`): **automatically remembers its last width, height, and screen position**.
-  - *Note*: Chrome/Edge's `chrome.sidePanel` API does not currently expose width read/write APIs, so if you want a remembered custom width (e.g., 30% of your screen), use the standalone popup or PiP window.
+- **Embedded Floating Panel (default)**:
+  - On regular webpages, a sleek edge-snapped **`P` floating ball** appears by default (draggable vertically and snappable left/right; displays a green dot when a target input is locked).
+  - **Click to open the resizable panel**: resize from any edge or corner and drag anywhere. **Position and size are synced across tabs and page reloads** via `chrome.storage.local` (temporarily clamped on narrow viewports without overwriting your saved wide dimensions).
+  - **Side drawer pull-tab collapse**: click the **`› 收起`** handle on the left vertical midpoint of the panel (automatically mirrors to the right edge if dragged to the left side). It collapses to a slim edge tab at the same vertical height; **clicking the edge tab reopens the panel directly** (the floating ball is only used as the initial default or when selected in the popup).
+  - **Auto dual-column + collapsible sidebar**: widening the panel to **`≥ 820px`** automatically activates the sidebar + main dual-column layout (double-click the slim outer drag bar to toggle between compact `440px` and wide `920px`). In wide mode, use **`收起侧栏` / `展开侧栏`** at the top-left to collapse the sidebar and persist the preference.
+- **Toolbar Settings Popup**: click the `P` toolbar icon to open the settings card:
+  - **Visibility scope**: **Global** (default), **Whitelist** (only show on matching domains, `*.subdomain`, or path prefixes like `example.com/chat*`, with one-click toggle for the current site), or **Off**.
+  - **Current state**: switch between **Floating Ball**, **Edge Hidden**, and **Expanded Panel**, plus **Reset position & size**.
+  - Restricted pages (`chrome://`, `edge://`, etc.) show a clear notice with quick buttons for **Standalone Popup**, **Native Side Panel**, and **Full Tab**.
+- **Clean `Float ▾` & Standalone `⚙ Settings` Menus**:
+  - **`Float ▾`**: strictly window modes with icons and concise hints — **Document Picture-in-Picture** (Chrome / Edge 116+, always-on-top & remembers size), **Standalone Popup Window** (`Alt + Shift + P`, remembers size & position), **Native Side Panel**, and **Full-Tab Mode**.
+  - **`⚙ Settings`**: cleanly houses **Send Target & Options**, **Import (.json / text)**, **Export All (.json)**, **Export Current (.md)**, and **Help & Shortcuts**. All modes share `chrome.storage.local` with real-time sync.
 - **One-Click Cross-Tab Send**:
-  - Click **`Send`** in **Templates**, **Composer** preview, the floating action bar, or the PiP window to inject the prompt (with `{{variable}}` substitution applied) directly into the target input box.
-  - Defaults to the currently active webpage. To lock a specific input box, **right-click the input → Set as target input** (or press **`Alt + Shift + S`**), or click the target chip next to **Send** to pick a tab and toggle **Append / Replace**, **Focus target tab**, and **Auto-submit (Enter)**.
-- **Right-Click Save to Library**: Select text on any webpage and **right-click → Save to Prompt Library** to append it into the `"网页收藏"` category.
-- **Migrating from Single-File / Online Web**: Because browsers isolate `localStorage` across origins (`file://`, `https://`, and `chrome-extension://`), export a `.json` backup from the web/single-file version first, then click **Import** in the extension side panel or full tab once. After that, every extension window stays in sync automatically.
-- **Permissions**: The extension runs strictly locally with no external servers. `<all_urls>` is used solely to save selected text on right-click and inject prompts into user-selected input boxes (supports standard `textarea`/`input` as well as React, ProseMirror, Lexical, Quill, and Slate editors).
+  - Click **`Send`** in **Templates**, **Composer** preview, the floating action bar, or the PiP window to inject the prompt (with `{{variable}}` substitution applied) directly into the target input box. In embedded mode, sending targets the host webpage by default without stealing focus.
+  - To lock a specific input box, **right-click the input → Set as target input** (or press **`Alt + Shift + S`**), or open the target chip next to **Send** (or **`⚙ Settings → Send Target & Options`**) to pick a tab and toggle **Append / Replace**, **Focus target tab**, and **Auto-submit (Enter)**.
+- **Right-Click Save to Library**: select text on any webpage and **right-click → Save to Prompt Library** to append it into the `"网页收藏"` category.
+- **Migrating from Single-File / Online Web**: because browsers isolate `localStorage` across origins (`file://`, `https://`, and `chrome-extension://`), export a `.json` backup from the web/single-file version first, then import it once via **`⚙ Settings → Import`** in the extension. After that, every extension window stays in sync automatically.
+- **Permissions**: the extension runs strictly locally with no external servers. `<all_urls>` and `web_accessible_resources` are used solely to mount the isolated local overlay (Shadow DOM + `iframe`), save selected text on right-click, and inject prompts into user-selected input boxes (supports standard `textarea`/`input` as well as React, ProseMirror, Lexical, Quill, and Slate editors).
 
 ### 3. Offline Single-File Version
 
@@ -84,11 +90,11 @@ If you prefer not to install an extension or go online:
 - **6 global color themes** (Vibrant, Minimal Monochrome, Esports Neon, Pastel, Forest Vintage, Traditional Ink) with inter-group hue separation and intra-group tonal harmony. UI buttons follow one unified accent color hierarchy (Apple/Google-inspired neutral styling).
 
 ### 4. Scaling, Tooltips & Backups
-- Light/dark theme switch and page zoom slider (`25%–150%`): at `125% / 150%`, the **topbar, floating bar, and custom hover tooltips scale up together** so controls and hints remain sharp and readable.
+- Light/dark theme switch and page zoom slider (`75%–200%`, `25%` steps): at `125%–200%`, the **topbar, floating bar, and custom hover tooltips scale up together** (with safe caps to prevent overflow); click the percentage readout to reset to `100%`.
 - **Shortcuts**:
   - In-page: `⌘/Ctrl + F` search, `⌘/Ctrl + Shift + F` bulk replace, `⌘/Ctrl + Z` undo delete, `Alt + ← / →` reorder block, `Esc` close dialog.
   - Extension global: `Alt + Shift + S` lock current input, `Alt + Shift + P` open standalone popup.
-- Full `.json` export/merge/replace backup and `.md` export.
+- Full `.json` export/merge/replace backup and `.md` export (organized under the **`⚙ Settings`** menu in compact/embedded modes).
 
 ---
 
@@ -96,12 +102,16 @@ If you prefer not to install an extension or go online:
 
 ```text
 prompt-composer/
-├── manifest.json      # Chrome / Edge MV3 extension manifest
-├── background.js      # Service worker (per-tab side panel / context menus / send / popup bounds)
-├── content.js         # Content script (target locking & rich-editor text injection)
+├── manifest.json      # Chrome / Edge MV3 extension manifest (v1.2.0)
+├── overlay-config.js  # Shared overlay config (global/whitelist/off, rule matching, anchor math)
+├── background.js      # Service worker (overlay defaults / context menus / send / popup bounds)
+├── content.js         # Content script (3-state embedded overlay, target locking & text injection)
+├── popup.html         # Toolbar settings popup markup
+├── popup.css          # Toolbar settings popup styles
+├── popup.js           # Toolbar settings popup logic (scope, whitelist, state & mode controls)
 ├── icons/             # Extension icons (16 / 48 / 128 px)
 ├── index.html         # Web entry & extension page (no inline scripts, MV3 CSP compliant)
-├── app.css            # Unified stylesheet (light/dark, compact side panel, PiP, scalable tooltips)
+├── app.css            # Unified stylesheet (light/dark, responsive dual-column, collapsible sidebar, rich menus)
 ├── app.js             # Core app logic (chrome.storage.local in extension, localStorage on web)
 ├── 提示词管理.html     # Self-contained offline single-file bundle
 ├── README.md          # Chinese documentation (default)
