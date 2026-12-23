@@ -23,7 +23,7 @@ I put this repo on GitHub to keep a clean change history, maintain it long-term,
 
 ### 1. Online Web App (GitHub Pages)
 
-- **Live URL**: <https://autobotexe.github.io/prompt-composer/>
+- **Live URL**: <https://autobotexe.github.io/Prompt-Studio/>
   > Repository owner note: enable via `Settings → Pages → Build and deployment`, select `Deploy from a branch`, branch `main`, folder `/ (root)`.
 - **Privacy**: In pure web mode, all data stays inside your browser's `localStorage` and is **never uploaded to any server**. Remember to back up via **Export (.json)** before clearing browser data or switching browsers.
 
@@ -101,7 +101,7 @@ If you prefer not to install an extension or go online:
 ## Project Structure
 
 ```text
-prompt-composer/
+Prompt-Studio/
 ├── manifest.json      # Chrome / Edge MV3 extension manifest (v1.2.0)
 ├── overlay-config.js  # Shared overlay config (global/whitelist/off, rule matching, anchor math)
 ├── background.js      # Service worker (overlay defaults / context menus / send / popup bounds)

@@ -23,7 +23,7 @@
 
 ### 1. 在线使用（GitHub Pages）
 
-- **在线地址**：<https://autobotexe.github.io/prompt-composer/>
+- **在线地址**：<https://autobotexe.github.io/Prompt-Studio/>
   > 开启方法：仓库所有者在 GitHub 打开 `Settings → Pages → Build and deployment`，选择 `Deploy from a branch`、分支 `main`、目录 `/ (root)` 并保存，等待约 1 分钟即可访问。
 - **数据隐私**：纯网页模式下，所有数据只保存在当前浏览器的 `localStorage` 中，**不会上传到任何服务器**。清缓存或换浏览器前，请记得用右上角「导出」备份 `.json`。
 
@@ -101,7 +101,7 @@
 ## 目录结构
 
 ```text
-prompt-composer/
+Prompt-Studio/
 ├── manifest.json      # Chrome / Edge MV3 扩展清单（v1.2.0）
 ├── overlay-config.js  # 内嵌悬浮窗共享配置（全局/白名单/暂不显示、规则匹配与窗口锚点）
 ├── background.js      # 扩展后台 Service Worker（默认配置 / 右键菜单 / 跨网页发送 / 浮窗）
