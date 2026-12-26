@@ -764,7 +764,7 @@ kbd{font-family:var(--sans);font-size:10px;color:var(--muted);border:1px solid v
 .center-note{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 
 /* ---------- menu ---------- */
-.menu{position:fixed;z-index:200;background:var(--panel);border:1px solid var(--border);border-radius:11px;box-shadow:var(--shadow-md);padding:5px;min-width:168px;animation:pop .12s ease}
+.menu{position:fixed;z-index:200;background:var(--panel);border:1px solid var(--border);border-radius:11px;box-shadow:var(--shadow-md);padding:5px;min-width:168px;max-height:calc(100vh - 16px);overflow-y:auto;animation:pop .12s ease}
 .menu.is-rich{min-width:248px;max-width:calc(100vw - 16px);padding:6px}
 .menu button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:7px 10px;border-radius:8px;font-size:12.5px;color:var(--text-2)}
 .menu button:hover{background:var(--panel-3);color:var(--text)}
@@ -1040,12 +1040,24 @@ body.is-compact #fbCopy{height:32px;font-size:12.5px}
 body.is-compact #fbSave,
 body.is-compact .fb-row{display:none}
 body.is-compact .fb-top{height:32px;font-size:12px}
+body.is-compact .backdrop{padding:10px}
+body.is-compact .modal{width:100%;max-height:calc(100vh - 20px);border-radius:13px}
+body.is-compact .modal-head{padding:11px 13px}
+body.is-compact .modal-body{padding:13px}
+body.is-compact .modal-foot{padding:10px 13px;flex-wrap:wrap}
+@media (max-width:420px){
+  body.is-compact .modal .row2{grid-template-columns:1fr}
+}
 @media (max-width:390px){
   body.is-compact .topbar{padding:0 5px;gap:4px}
   body.is-compact .logo{display:none}
   body.is-compact .tabs button{padding:0 6px;font-size:11.5px}
   body.is-compact .zoom-val{min-width:34px;font-size:11px;padding:0 4px}
   body.is-compact #btnExtFloat{padding:0 5px;font-size:11px}
+  body.is-compact .float-bar{padding:6px 7px;gap:4px;left:6px;right:6px;bottom:8px}
+  body.is-compact .fb-meta{display:none}
+  body.is-compact .fb-target{max-width:84px;min-width:48px;font-size:11px;padding:0 5px}
+  body.is-compact .float-bar .btn{padding:0 8px;font-size:12px}
 }
 
 /* ---------- 画中画置顶浮窗（Document Picture-in-Picture） ---------- */

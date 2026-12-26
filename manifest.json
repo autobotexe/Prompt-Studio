@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "提示词工坊 · Prompt Studio",
   "short_name": "提示词工坊",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "简洁好用的本地提示词工具：模板管理、片段拼装、复用素材库与多套配色，支持网页内嵌悬浮窗（全局/白名单/可调双栏）、独立浮窗与跨网页一键发送。",
   "icons": {
     "16": "icons/icon16.png",

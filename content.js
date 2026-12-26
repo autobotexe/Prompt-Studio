@@ -279,7 +279,9 @@
   let panelEl = null;
   let panelBar = null;
   let layoutBadge = null;
-  let sideCollapseBtn = null;
+  let collapseBtn = null;
+  let collapseTimer = null;
+  let lastRenderedMode = null;
   let iframeWrap = null;
   let iframeEl = null;
   let dragShield = null;
@@ -424,62 +426,120 @@
   background:var(--pc-bar);
 }
 
-/* ---- 2. 贴边隐藏小把手 ---- */
+/* ---- 2. 贴边隐藏抽屉拉手（固定尺寸 + 纯 transform 滑出，杜绝抖动与闪烁） ---- */
 .pc-edge{
   position:fixed;
   z-index:2147483647;
   pointer-events:auto;
-  width:12px;
-  height:54px;
+  box-sizing:border-box;
+  width:44px;
+  height:42px;
   padding:0;
-  border:1px solid color-mix(in srgb,var(--pc-accent) 32%,var(--pc-border));
-  background:color-mix(in srgb,var(--pc-panel) 92%,var(--pc-accent) 8%);
-  backdrop-filter:blur(10px);
+  border:1px solid var(--pc-border-strong);
+  background:color-mix(in srgb,var(--pc-panel) 94%,transparent);
+  backdrop-filter:blur(12px);
   color:var(--pc-accent-ink);
-  display:flex;
-  align-items:center;
-  justify-content:center;
   cursor:pointer;
   touch-action:none;
   user-select:none;
-  box-shadow:0 4px 16px rgba(0,0,0,.16);
-  transition:width .16s ease,background .16s ease,box-shadow .16s ease;
+  box-shadow:0 6px 20px rgba(0,0,0,.16);
+  opacity:.88;
+  transition:transform .22s cubic-bezier(.32,.72,0,1),opacity .18s ease,box-shadow .18s ease,background .18s ease;
+  will-change:transform;
 }
 .pc-edge.is-right{
   right:0;
   border-right:none;
-  border-radius:10px 0 0 10px;
+  border-radius:21px 0 0 21px;
+  transform:translate3d(26px,0,0);
 }
 .pc-edge.is-left{
   left:0;
   border-left:none;
-  border-radius:0 10px 10px 0;
+  border-radius:0 21px 21px 0;
+  transform:translate3d(-26px,0,0);
 }
-.pc-edge .pc-edge-bar{
+.pc-edge:hover,
+.pc-edge:focus-visible,
+.pc-edge.is-dragging{
+  transform:translate3d(0,0,0);
+  opacity:1;
+  background:var(--pc-panel);
+  box-shadow:0 8px 26px rgba(0,0,0,.20);
+  outline:none;
+}
+.pc-edge.is-dragging{
+  transition:none!important;
+  cursor:grabbing;
+}
+.pc-edge-bar{
+  position:absolute;
+  top:50%;
+  left:7px;
   width:3.5px;
-  height:24px;
+  height:18px;
   border-radius:99px;
   background:var(--pc-accent);
-  opacity:.85;
-  transition:opacity .14s;
+  transform:translateY(-50%);
+  opacity:.92;
+  transition:opacity .16s ease;
+  pointer-events:none;
 }
-.pc-edge .pc-edge-chev{
-  display:none;
-  width:15px;
-  height:15px;
+.pc-edge.is-left .pc-edge-bar{
+  left:auto;
+  right:7px;
 }
-.pc-edge:hover{
-  width:28px;
+.pc-edge:hover .pc-edge-bar,
+.pc-edge:focus-visible .pc-edge-bar,
+.pc-edge.is-dragging .pc-edge-bar{
+  opacity:0;
+}
+.pc-edge-inner{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  padding-left:2px;
+  opacity:0;
+  transition:opacity .18s ease;
+  pointer-events:none;
+}
+.pc-edge.is-left .pc-edge-inner{
+  flex-direction:row-reverse;
+  padding-left:0;
+  padding-right:2px;
+}
+.pc-edge:hover .pc-edge-inner,
+.pc-edge:focus-visible .pc-edge-inner,
+.pc-edge.is-dragging .pc-edge-inner{
+  opacity:1;
+}
+.pc-edge-chev{
+  width:12px;
+  height:12px;
+  display:block;
+  flex:none;
+  color:var(--pc-muted);
+}
+.pc-edge.is-left .pc-edge-chev{transform:rotate(180deg)}
+.pc-edge-logo{
+  width:22px;
+  height:22px;
+  border-radius:999px;
   background:var(--pc-accent);
   color:var(--pc-accent-fg);
-  border-color:transparent;
-  box-shadow:0 6px 20px color-mix(in srgb,var(--pc-accent) 36%,rgba(0,0,0,.22));
+  font-family:var(--pc-sans);
+  font-size:12px;
+  font-weight:750;
+  display:grid;
+  place-items:center;
+  flex:none;
+  letter-spacing:-.3px;
 }
-.pc-edge:hover .pc-edge-bar{display:none}
-.pc-edge:hover .pc-edge-chev{display:block}
-.pc-edge.is-left .pc-edge-chev{transform:rotate(180deg)}
 
-/* ---- 3. 可拖动 / 可拉伸悬浮面板 ---- */
+/* ---- 3. 可拖动 / 可拉伸悬浮面板（平滑侧滑进出） ---- */
 .pc-panel{
   position:fixed;
   z-index:2147483647;
@@ -492,18 +552,33 @@
   box-shadow:var(--pc-shadow);
   overflow:visible;
   box-sizing:border-box;
+  opacity:1;
+  transform:translate3d(0,0,0);
+  transition:transform .24s cubic-bezier(.32,.72,0,1),opacity .18s ease;
+  will-change:transform,opacity;
+}
+.pc-panel.is-slide-right{
+  opacity:0;
+  transform:translate3d(calc(100% + 28px),0,0);
+  pointer-events:none;
+}
+.pc-panel.is-slide-left{
+  opacity:0;
+  transform:translate3d(calc(-100% - 28px),0,0);
+  pointer-events:none;
 }
 .pc-panel.is-interacting{
   user-select:none;
+  transition:none!important;
 }
 .pc-bar{
-  flex:0 0 32px;
-  height:32px;
+  flex:0 0 36px;
+  height:36px;
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:8px;
-  padding:0 7px 0 10px;
+  padding:0 8px 0 11px;
   background:var(--pc-bar);
   border-bottom:1px solid var(--pc-border);
   border-radius:13px 13px 0 0;
@@ -555,7 +630,8 @@
   flex:none;
 }
 .pc-bar-btn{
-  height:23px;
+  box-sizing:border-box;
+  height:24px;
   padding:0 8px;
   border-radius:7px;
   border:1px solid var(--pc-border-strong);
@@ -570,92 +646,35 @@
   gap:4px;
   cursor:pointer;
   white-space:nowrap;
-  transition:background .13s,color .13s,border-color .13s;
+  transition:background .15s ease,color .15s ease,border-color .15s ease;
 }
 .pc-bar-btn:hover{
   background:var(--pc-hover);
   border-color:color-mix(in srgb,var(--pc-text) 24%,transparent);
 }
+.pc-bar-btn:active{filter:brightness(.94)}
+.pc-bar-btn.is-collapse{
+  padding:0 9px;
+  background:color-mix(in srgb,var(--pc-accent) 11%,var(--pc-panel));
+  border-color:color-mix(in srgb,var(--pc-accent) 32%,transparent);
+  color:var(--pc-accent-ink);
+  font-weight:600;
+}
+.pc-bar-btn.is-collapse:hover{
+  background:var(--pc-accent);
+  border-color:transparent;
+  color:var(--pc-accent-fg);
+}
+.pc-bar-btn.is-collapse.is-flip{flex-direction:row-reverse}
+.pc-bar-btn.is-collapse.is-flip svg{transform:rotate(180deg)}
 .pc-bar-btn svg{
   width:13px;
   height:13px;
   display:block;
   flex:none;
 }
-
-/* 侧边拉手式收起按钮（位于面板左侧中间，贴左时自动镜像到右侧中间） */
-.pc-side-collapse{
-  position:absolute;
-  top:50%;
-  transform:translateY(-50%);
-  z-index:15;
-  width:22px;
-  height:70px;
-  padding:6px 0;
-  border:1px solid color-mix(in srgb,var(--pc-accent) 34%,var(--pc-border));
-  background:color-mix(in srgb,var(--pc-panel) 94%,var(--pc-accent) 6%);
-  backdrop-filter:blur(10px);
-  color:var(--pc-accent-ink);
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:4px;
-  cursor:pointer;
-  font-family:var(--pc-sans);
-  font-size:10.5px;
-  font-weight:620;
-  line-height:1.15;
-  user-select:none;
-  transition:width .15s ease,background .15s ease,color .15s ease,box-shadow .15s ease,border-color .15s ease;
-}
-.pc-side-collapse.is-on-left{
-  left:-22px;
-  border-right:none;
-  border-radius:10px 0 0 10px;
-  box-shadow:-4px 0 14px rgba(0,0,0,.12);
-}
-.pc-side-collapse.is-on-left.is-inside{
-  left:0;
-  border-left:none;
-  border-right:1px solid color-mix(in srgb,var(--pc-accent) 34%,var(--pc-border));
-  border-radius:0 10px 10px 0;
-  box-shadow:4px 0 14px rgba(0,0,0,.14);
-}
-.pc-side-collapse.is-on-right{
-  right:-22px;
-  border-left:none;
-  border-radius:0 10px 10px 0;
-  box-shadow:4px 0 14px rgba(0,0,0,.12);
-}
-.pc-side-collapse.is-on-right.is-inside{
-  right:0;
-  border-right:none;
-  border-left:1px solid color-mix(in srgb,var(--pc-accent) 34%,var(--pc-border));
-  border-radius:10px 0 0 10px;
-  box-shadow:-4px 0 14px rgba(0,0,0,.14);
-}
-.pc-side-collapse:hover{
-  width:27px;
-  background:var(--pc-accent);
-  color:var(--pc-accent-fg);
-  border-color:transparent;
-  box-shadow:0 6px 20px color-mix(in srgb,var(--pc-accent) 36%,rgba(0,0,0,.20));
-}
-.pc-side-collapse.is-on-left:hover{left:-27px}
-.pc-side-collapse.is-on-left.is-inside:hover{left:0}
-.pc-side-collapse.is-on-right:hover{right:-27px}
-.pc-side-collapse.is-on-right.is-inside:hover{right:0}
-.pc-side-collapse svg{
-  width:13px;
-  height:13px;
-  display:block;
-  flex:none;
-}
-.pc-side-collapse.is-on-right svg{transform:rotate(180deg)}
-.pc-side-collapse .pc-sc-txt{
-  writing-mode:vertical-rl;
-  letter-spacing:2px;
+@media (prefers-reduced-motion:reduce){
+  .pc-edge,.pc-edge-bar,.pc-edge-inner,.pc-panel,.pc-bar-btn{transition:none!important}
 }
 .pc-frame-wrap{
   flex:1 1 auto;
@@ -788,7 +807,7 @@
     hideMiniBtn = document.createElement('button');
     hideMiniBtn.type = 'button';
     hideMiniBtn.className = 'pc-hide-btn';
-    hideMiniBtn.title = '贴边隐藏';
+    hideMiniBtn.title = '贴边收起';
     hideMiniBtn.innerHTML = '<svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h8"/></svg>';
     hideMiniBtn.addEventListener('pointerdown', e => e.stopPropagation());
     hideMiniBtn.addEventListener('click', e => {
@@ -808,7 +827,10 @@
     edgeTab.title = '点击展开提示词工坊（可上下拖动）';
     edgeTab.innerHTML =
       '<span class="pc-edge-bar"></span>' +
-      '<svg class="pc-edge-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg>';
+      '<span class="pc-edge-inner">' +
+        '<svg class="pc-edge-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg>' +
+        '<span class="pc-edge-logo">P</span>' +
+      '</span>';
     bindEdgeDrag();
 
     // 3. Expanded panel
@@ -847,25 +869,26 @@
       }
     ));
 
-    // 侧边抽屉式收起拉手（位于左侧中间，拖动窗口靠左时自动切到右侧中间）
-    sideCollapseBtn = document.createElement('button');
-    sideCollapseBtn.type = 'button';
-    sideCollapseBtn.className = 'pc-side-collapse is-on-left';
-    sideCollapseBtn.title = '收起到屏幕边缘（点击边缘竖条直接拉回）';
-    sideCollapseBtn.innerHTML =
-      '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg>' +
-      '<span class="pc-sc-txt">收起</span>';
-    sideCollapseBtn.addEventListener('pointerdown', e => e.stopPropagation());
-    sideCollapseBtn.addEventListener('click', e => {
+    collapseBtn = document.createElement('button');
+    collapseBtn.type = 'button';
+    collapseBtn.className = 'pc-bar-btn is-collapse';
+    collapseBtn.title = '收起到屏幕边缘（点击边缘拉手随时展开）';
+    collapseBtn.innerHTML =
+      '<span>收起</span>' +
+      '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l4 4-4 4M11.5 3.5v9"/></svg>';
+    collapseBtn.addEventListener('pointerdown', e => e.stopPropagation());
+    collapseBtn.addEventListener('dblclick', e => e.stopPropagation());
+    collapseBtn.addEventListener('click', e => {
       e.stopPropagation();
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const cur = C.computePanelRect(cfg.panel, vw, vh);
       const edgeSide = (cur.left + cur.width / 2) < vw / 2 ? 'left' : 'right';
-      const alignedTopRatio = C.clamp((cur.top + cur.height / 2 - 27) / Math.max(1, vh), 0.04, 0.92);
+      const alignedTopRatio = C.clamp((cur.top + cur.height / 2 - 21) / Math.max(1, vh), 0.04, 0.92);
       persistOverlayPatch({ mode: 'edge', bubble: { side: edgeSide, topRatio: alignedTopRatio } });
       renderOverlay();
     });
+    barActions.appendChild(collapseBtn);
 
     panelBar.appendChild(barLeft);
     panelBar.appendChild(barActions);
@@ -878,7 +901,6 @@
 
     panelEl.appendChild(panelBar);
     panelEl.appendChild(iframeWrap);
-    panelEl.appendChild(sideCollapseBtn);
 
     ['n', 's', 'e', 'w', 'nw', 'ne', 'sw', 'se'].forEach(dir => {
       const h = document.createElement('div');
@@ -921,6 +943,9 @@
   }
 
   function destroyHost() {
+    clearTimeout(collapseTimer);
+    collapseTimer = null;
+    lastRenderedMode = null;
     unmountIframe();
     if (host) {
       host.remove();
@@ -935,7 +960,7 @@
       panelEl = null;
       panelBar = null;
       layoutBadge = null;
-      sideCollapseBtn = null;
+      collapseBtn = null;
       iframeWrap = null;
       dragShield = null;
     }
@@ -957,7 +982,7 @@
   function applyEdgePos() {
     if (!edgeTab) return;
     const vh = window.innerHeight;
-    const topPx = Math.round(C.clamp(cfg.bubble.topRatio * vh, 18, Math.max(18, vh - 68)));
+    const topPx = Math.round(C.clamp(cfg.bubble.topRatio * vh, 12, Math.max(12, vh - 54)));
     const isLeft = cfg.bubble.side === 'left';
     edgeTab.classList.toggle('is-left', isLeft);
     edgeTab.classList.toggle('is-right', !isLeft);
@@ -973,12 +998,9 @@
     panelEl.style.width = r.width + 'px';
     panelEl.style.height = r.height + 'px';
     if (layoutBadge) layoutBadge.classList.toggle('pc-hidden', r.width < DUAL_COL_BP);
-    if (sideCollapseBtn) {
-      const onLeft = (r.left + r.width / 2) >= vw / 2;
-      const inside = onLeft ? (r.left < 28) : (vw - (r.left + r.width) < 28);
-      sideCollapseBtn.classList.toggle('is-on-left', onLeft);
-      sideCollapseBtn.classList.toggle('is-on-right', !onLeft);
-      sideCollapseBtn.classList.toggle('is-inside', inside);
+    if (collapseBtn) {
+      const dockLeft = (r.left + r.width / 2) < vw / 2;
+      collapseBtn.classList.toggle('is-flip', dockLeft);
     }
   }
 
@@ -1014,19 +1036,60 @@
     applyThemeVars();
     syncFullscreen();
 
-    bubbleWrap.classList.toggle('pc-hidden', cfg.mode !== 'bubble');
-    edgeTab.classList.toggle('pc-hidden', cfg.mode !== 'edge');
-    panelEl.classList.toggle('pc-hidden', cfg.mode !== 'panel');
+    const prevMode = lastRenderedMode;
+    const nextMode = cfg.mode;
+    lastRenderedMode = nextMode;
 
-    if (cfg.mode === 'bubble') {
-      unmountIframe();
-      applyBubblePos();
-    } else if (cfg.mode === 'edge') {
-      unmountIframe();
-      applyEdgePos();
-    } else {
+    const canAnimate = prevMode !== null && prevMode !== nextMode && document.visibilityState === 'visible';
+    if (prevMode !== nextMode) {
+      clearTimeout(collapseTimer);
+      collapseTimer = null;
+    }
+
+    bubbleWrap.classList.toggle('pc-hidden', nextMode !== 'bubble');
+    edgeTab.classList.toggle('pc-hidden', nextMode !== 'edge');
+
+    if (nextMode === 'panel') {
+      panelEl.classList.remove('pc-hidden', 'is-slide-left', 'is-slide-right');
       applyPanelRect();
       ensureIframeMounted();
+      if (canAnimate) {
+        const vw = window.innerWidth;
+        const r = C.computePanelRect(cfg.panel, vw, window.innerHeight);
+        const slideCls = (r.left + r.width / 2) < vw / 2 ? 'is-slide-left' : 'is-slide-right';
+        panelEl.classList.add(slideCls);
+        void panelEl.offsetWidth;
+        requestAnimationFrame(() => {
+          if (panelEl && cfg.mode === 'panel') {
+            panelEl.classList.remove('is-slide-left', 'is-slide-right');
+          }
+        });
+      }
+      return;
+    }
+
+    if (nextMode === 'bubble') applyBubblePos();
+    if (nextMode === 'edge') applyEdgePos();
+
+    if (prevMode === 'panel' && canAnimate && !panelEl.classList.contains('pc-hidden')) {
+      const vw = window.innerWidth;
+      const r = C.computePanelRect(cfg.panel, vw, window.innerHeight);
+      const slideCls = (r.left + r.width / 2) < vw / 2 ? 'is-slide-left' : 'is-slide-right';
+      panelEl.classList.remove('is-slide-left', 'is-slide-right');
+      panelEl.classList.add(slideCls);
+      collapseTimer = setTimeout(() => {
+        collapseTimer = null;
+        if (!panelEl || cfg.mode === 'panel') return;
+        panelEl.classList.add('pc-hidden');
+        panelEl.classList.remove('is-slide-left', 'is-slide-right');
+        unmountIframe();
+      }, 250);
+    } else if (prevMode === nextMode && collapseTimer) {
+      return;
+    } else {
+      panelEl.classList.add('pc-hidden');
+      panelEl.classList.remove('is-slide-left', 'is-slide-right');
+      unmountIframe();
     }
   }
 
@@ -1094,6 +1157,7 @@
         const dy = ev.clientY - startY;
         if (!moved && Math.hypot(dx, dy) < 5) return;
         moved = true;
+        edgeTab.classList.add('is-dragging');
         curX = ev.clientX;
         curTop = C.clamp(rect.top + dy, 12, Math.max(12, window.innerHeight - rect.height - 12));
         edgeTab.style.top = curTop + 'px';
@@ -1103,6 +1167,7 @@
         edgeTab.removeEventListener('pointermove', onMove);
         edgeTab.removeEventListener('pointerup', onUp);
         edgeTab.removeEventListener('pointercancel', onUp);
+        edgeTab.classList.remove('is-dragging');
         if (!moved) {
           persistOverlayPatch({ mode: 'panel' });
           renderOverlay();
@@ -1269,12 +1334,20 @@
   window.addEventListener('popstate', () => { lastUrl = location.href; renderOverlay(); });
   window.addEventListener('hashchange', () => { lastUrl = location.href; renderOverlay(); });
 
+  function resolveSettingsWithOS(settings) {
+    const base = settings && typeof settings === 'object' ? { ...settings } : {};
+    if (!base.theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      base.theme = 'dark';
+    }
+    return base;
+  }
+
   async function initOverlay() {
     try {
       const store = await chrome.storage.local.get([C.OVERLAY_KEY, C.LS_KEY, C.TARGET_KEY]);
       cfg = C.normalizeOverlay(store[C.OVERLAY_KEY]);
       const db = store[C.LS_KEY];
-      accentInfo = C.resolveAccent(db && db.settings);
+      accentInfo = C.resolveAccent(resolveSettingsWithOS(db && db.settings));
       hasTargetLock = !!(store[C.TARGET_KEY] && store[C.TARGET_KEY].tabId);
       renderOverlay();
     } catch (_) {}
@@ -1287,7 +1360,7 @@
           if (!activeInteraction) renderOverlay();
         }
         if (changes[C.LS_KEY] && changes[C.LS_KEY].newValue) {
-          accentInfo = C.resolveAccent(changes[C.LS_KEY].newValue.settings);
+          accentInfo = C.resolveAccent(resolveSettingsWithOS(changes[C.LS_KEY].newValue.settings));
           applyThemeVars();
         }
         if (changes[C.TARGET_KEY]) {

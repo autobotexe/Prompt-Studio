@@ -17,7 +17,11 @@
   }
 
   function applyTheme(settings) {
-    const acc = C.resolveAccent(settings);
+    const base = settings && typeof settings === 'object' ? { ...settings } : {};
+    if (!base.theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      base.theme = 'dark';
+    }
+    const acc = C.resolveAccent(base);
     document.documentElement.setAttribute('data-theme', acc.theme);
     document.documentElement.style.setProperty('--accent', acc.accent);
     document.documentElement.style.setProperty('--accent-fg', acc.fg);

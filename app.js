@@ -951,7 +951,10 @@ function openModal(opts) {
 }
 
 let activeMenu = null;
-function closeMenu() { if (activeMenu) { activeMenu.remove(); activeMenu = null; } }
+function closeMenu() {
+  if (activeMenu) { activeMenu.remove(); activeMenu = null; }
+  document.removeEventListener('mousedown', onDocDown);
+}
 function showMenu(anchor, items) {
   closeMenu();
   const m = document.createElement('div');
@@ -991,8 +994,10 @@ function showMenu(anchor, items) {
   const r = anchor.getBoundingClientRect();
   const mw = m.offsetWidth, mh = m.offsetHeight;
   let left = r.right - mw, top = r.bottom + 6;
+  if (left + mw > window.innerWidth - 8) left = window.innerWidth - mw - 8;
   if (left < 8) left = 8;
   if (top + mh > window.innerHeight - 8) top = r.top - mh - 6;
+  if (top < 8) top = 8;
   m.style.left = left + 'px';
   m.style.top = top + 'px';
   m.style.visibility = '';
@@ -2003,6 +2008,7 @@ function renderMain() {
     const n = $('#eNew'), im = $('#eImport');
     if (n) n.onclick = newPage;
     if (im) im.onclick = openImport;
+    syncFloatBar();
     return;
   }
 
@@ -2227,8 +2233,13 @@ function syncFloatBar() {
   const fb = $('#floatBar');
   if (!fb) return;
   const p = ui.tab === 'compose' ? curPage() : null;
-  const isSplit = p && p.groups.length > 0 && db.settings.composeLayout === 'split';
-  if (!p || p.groups.length === 0 || isSplit) {
+  if (!p || p.groups.length === 0) {
+    fb.classList.remove('show');
+    return;
+  }
+  const bodyEl = $('#main .compose-body');
+  const isActualSplit = !!(bodyEl && window.getComputedStyle(bodyEl).display === 'grid');
+  if (isActualSplit) {
     fb.classList.remove('show');
     return;
   }

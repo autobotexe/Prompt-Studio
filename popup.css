@@ -118,6 +118,7 @@ code{font-family:var(--mono);font-size:11px;padding:1px 4px;border-radius:4px;ba
   background:var(--accent-soft);color:var(--accent-ink);border-color:transparent;font-weight:560;
 }
 .btn.tonal:hover{filter:brightness(.96)}
+[data-theme="dark"] .btn.tonal:hover{filter:brightness(1.12)}
 
 .link-btn{
   font-size:11px;color:var(--accent-ink);font-weight:520;padding:1px 3px;border-radius:4px;

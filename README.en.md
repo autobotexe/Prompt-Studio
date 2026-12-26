@@ -45,7 +45,7 @@ Includes an **embedded resizable floating panel (synced position & size across t
 - **Embedded Floating Panel (default)**:
   - On regular webpages, a sleek edge-snapped **`P` floating ball** appears by default (draggable vertically and snappable left/right; displays a green dot when a target input is locked).
   - **Click to open the resizable panel**: resize from any edge or corner and drag anywhere. **Position and size are synced across tabs and page reloads** via `chrome.storage.local` (temporarily clamped on narrow viewports without overwriting your saved wide dimensions).
-  - **Side drawer pull-tab collapse**: click the **`› 收起`** handle on the left vertical midpoint of the panel (automatically mirrors to the right edge if dragged to the left side). It collapses to a slim edge tab at the same vertical height; **clicking the edge tab reopens the panel directly** (the floating ball is only used as the initial default or when selected in the popup).
+  - **Smooth slide collapse & jitter-free edge pill**: click **`收起 ›|`** at the top-right of the panel header (automatically mirrors to **`|‹ 收起`** when docked left). The panel smoothly slides off-edge into a fixed-size edge pill tucked cleanly against the screen border; **hover smoothly glides out `‹ P` with zero resize jitter, and clicking reopens the panel directly** (the floating ball is only used as the initial default or when selected in the popup).
   - **Auto dual-column + collapsible sidebar**: widening the panel to **`≥ 820px`** automatically activates the sidebar + main dual-column layout (double-click the slim outer drag bar to toggle between compact `440px` and wide `920px`). In wide mode, use **`收起侧栏` / `展开侧栏`** at the top-left to collapse the sidebar and persist the preference.
 - **Toolbar Settings Popup**: click the `P` toolbar icon to open the settings card:
   - **Visibility scope**: **Global** (default), **Whitelist** (only show on matching domains, `*.subdomain`, or path prefixes like `example.com/chat*`, with one-click toggle for the current site), or **Off**.
@@ -102,7 +102,7 @@ If you prefer not to install an extension or go online:
 
 ```text
 Prompt-Studio/
-├── manifest.json      # Chrome / Edge MV3 extension manifest (v1.2.0)
+├── manifest.json      # Chrome / Edge MV3 extension manifest (v1.2.1)
 ├── overlay-config.js  # Shared overlay config (global/whitelist/off, rule matching, anchor math)
 ├── background.js      # Service worker (overlay defaults / context menus / send / popup bounds)
 ├── content.js         # Content script (3-state embedded overlay, target locking & text injection)
